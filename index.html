@@ -144,7 +144,7 @@ const CONFIG={
   }
 };
 /* ----------------------------------- */
-const DEMO=!CONFIG.firebase||location.hash==='#probelauf';
+const DEMO=!CONFIG.firebase||['#probelauf','#auswertung'].includes(location.hash);
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,d=1)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -354,6 +354,9 @@ $('bform').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;con
 function setPath(o,p,v){const k=p.split('/');for(let i=0;i<k.length-1;i++)o=o[k[i]]??={};v===null?delete o[k.at(-1)]:o[k.at(-1)]=structuredClone(v)}
 function demoStore(){const D={schnaps:{lucci:{name:'Alter Marillenbrand',sorte:'Marille',ort:'Wachau',vol:'41'},brauni:{name:'Haselnussgeist',sorte:'Haselnuss',ort:'Schwarzwald',vol:'40'},mathis:{name:'Zirbenschnaps',sorte:'Zirbe',ort:'Tirol',vol:'35'},michi:{name:'Gelber Enzian',sorte:'Enzian',ort:'Berchtesgaden',vol:'40'},raphi:{name:'Williams vom Hof',sorte:'Williamsbirne',ort:'Südtirol',vol:'42'},moritz:{name:'Wilde Vogelbeere',sorte:'Vogelbeere',ort:'Steiermark',vol:'43'}}};
   let run=0;const emit=()=>{R=D;online=true;render()},half=(a,b)=>Math.round((a+Math.random()*(b-a))*2)/2;
+  if(location.hash==='#auswertung'){ // Beispiel: Abend ist durch, alle Wertungen sind da
+    me=HOST;D.schnaps[HOST]={name:'Alter Zwetschgenbrand',sorte:'Zwetschge',ort:'Franken',vol:'44'};D.state={final:true,reveal:0,called:{}};D.votes={};
+    for(const p of P){D.state.called[p.id]=true;const q=half(5,8.5);for(const o of P)if(o!==p)setPath(D,`votes/${p.id}/${o.id}`,{v:half(q-1.5,q+1.5),g:half(4,10)})}}
   setTimeout(emit);
   return{async update(u){for(const p in u)setPath(D,p,u[p]);if('votes'in u)run++;emit();
     const c=u['state/cur'];if(c){const r=run,q=half(5,8.5);P.filter(p=>p.id!==c&&p.id!==me).forEach((p,i)=>setTimeout(()=>{if(r!==run||D.votes?.[c]?.[p.id])return;setPath(D,`votes/${c}/${p.id}`,{v:half(q-1.5,q+1.5),g:half(4,10)});emit()},900+i*700))}}}}
@@ -364,6 +367,7 @@ async function liveStore(){const V='https://www.gstatic.com/firebasejs/10.12.2/'
   db.ref('.info/connected').on('value',x=>{online=!!x.val();render()});
   ref.on('value',x=>{R=x.val()||{};if(first){first=false;for(const t in pend)st().final?delete pend[t]:sendVote(t);mem.set('offen',pend)}render()},e=>{console.error(e);fail('Der Abend ließ sich nicht laden. Bitte sag Kai Bescheid.')})}
 function fail(t){if(!R&&$('wait'))$('wait').textContent=t}
+addEventListener('hashchange',()=>location.reload());
 render();
 if(DEMO)store=demoStore();
 else{setTimeout(()=>fail('Das dauert länger als sonst. Prüf kurz dein Netz, die Seite verbindet sich von selbst.'),10000);liveStore().catch(e=>{console.error(e);fail('Keine Verbindung. Prüf dein Netz und lade die Seite neu.')})}
