@@ -98,7 +98,7 @@ input:not([type=range]){font:16px Figtree,system-ui,sans-serif;color:var(--ink);
 <p class="small soft">Die anderen sehen sie erst, wenn du dran bist.</p>
 <label>Name<input id="b-name" maxlength="60" autocomplete="off" required></label>
 <label>Sorte<input id="b-sorte" maxlength="40" autocomplete="off" placeholder="z. B. Williamsbirne"></label>
-<div class="two"><label>Herkunft<input id="b-ort" maxlength="40" autocomplete="off"></label><label>Alkohol in %<input id="b-vol" maxlength="5" inputmode="decimal" autocomplete="off"></label></div>
+<div class="two"><label>Herkunft<input id="b-ort" maxlength="40" autocomplete="off"></label><label>Alkohol in %<input id="b-vol" required maxlength="5" inputmode="decimal" autocomplete="off"></label></div>
 <button class="main" value="ok">Speichern</button><button type="button" class="text" data-close>Abbrechen</button></form></dialog>
 <dialog id="ask"><form method="dialog"><h3 id="ask-t"></h3><p id="ask-p" class="soft"></p><button class="main" value="ok" id="ask-ok"></button><button class="text" value="">Abbrechen</button></form></dialog>
 <div id="note" role="status" hidden></div>
@@ -110,6 +110,7 @@ const CONFIG={
   namen:['Lucci','Brauni','Kai','Mathis','Michi','Raphi','Moritz'],
   gastgeber:'Kai',
   vortrag:.8, geschmack:.2,          // Gewichtung
+  bonus:{ab:30,bis:60,max:.5},        // Alkoholbonus: 0 Punkte bis 30 %, dann gleichmäßig bis +0,5 bei 60 %
   raum:'schnapsverkostung-2026',
   // Datenbank der Pegeltour, eigener Bereich rooms/<raum>; null = Probelauf ohne Speicherung
   firebase:{
@@ -133,6 +134,8 @@ const HOST=CONFIG.gastgeber.toLowerCase();
 const KEY=CONFIG.raum+(DEMO?'-probe':'');
 const mem={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
 const total=(v,g)=>v*CONFIG.vortrag+g*CONFIG.geschmack;
+const vol=b=>{const n=parseFloat(String(b?.vol??'').replace(',','.'));return n>=0&&n<=100?n:null};
+const bonus=b=>{const n=vol(b),c=CONFIG.bonus;return n==null?0:Math.min(1,Math.max(0,(n-c.ab)/(c.bis-c.ab)))*c.max};
 
 let R=null, online=false, open=null, lastCur=null, me=DEMO?null:mem.get('ich');
 if(!P.some(p=>p.id===me))me=null;
@@ -170,7 +173,7 @@ const btl=id=>R.schnaps?.[id];
 const btlSub=b=>[b.sorte,b.ort,b.vol&&b.vol+'\u00a0%'].filter(Boolean).map(esc).join(', ');
 function ranking(){
   const a=order().filter(called).map(id=>{const v=Object.entries(votes(id)).filter(([k,x])=>k!==id&&nm(k)&&x).map(e=>e[1]);if(!v.length)return null;
-    const av=v.reduce((s,x)=>s+x.v,0)/v.length,ag=v.reduce((s,x)=>s+x.g,0)/v.length;return{id,av,ag,c:Math.round(total(av,ag)*100+1e-6)}}).filter(Boolean).sort((x,y)=>y.c-x.c);
+    const av=v.reduce((s,x)=>s+x.v,0)/v.length,ag=v.reduce((s,x)=>s+x.g,0)/v.length;const b=bonus(btl(id));return{id,av,ag,b,c:Math.round((total(av,ag)+b)*100+1e-6)}}).filter(Boolean).sort((x,y)=>y.c-x.c);
   a.forEach((x,i)=>x.p=i&&a[i-1].c===x.c?a[i-1].p:i+1);return a}
 
 /* ---------- Anzeige ---------- */
@@ -180,7 +183,7 @@ function render(){
   $('me').hidden=!me;if(me)$('me').textContent=nm(me)+', wechseln';
   $('live').textContent=DEMO?'Probelauf mit Beispieldaten':online?'Verbunden':'Offline';$('live').className=DEMO||online?'':'off';
   if(!R){if(!cache.top)put('top',{k:'load',h:()=>`<div class="hero">${glass(1)}<h1>Schnapsverkostung</h1><p class="soft" id="wait">Der Abend wird geladen.</p></div>`});$('low').hidden=true;return}
-  if(!me){$('low').hidden=true;put('top',{k:'who',h:()=>`<div class="hero">${glass(1)}<h1>Schnapsverkostung</h1><p class="soft">Der Vortrag zählt ${CONFIG.vortrag*100} %, der Geschmack ${CONFIG.geschmack*100} %. Wer bist du?</p><div class="names">${P.map(p=>`<button data-me="${p.id}">${esc(p.n)}</button>`).join('')}</div></div>`});return}
+  if(!me){$('low').hidden=true;put('top',{k:'who',h:()=>`<div class="hero">${glass(1)}<h1>Schnapsverkostung</h1><p class="soft">Der Vortrag zählt ${CONFIG.vortrag*100} %, der Geschmack ${CONFIG.geschmack*100} %. Starke Schnäpse bekommen bis zu ${fmt(CONFIG.bonus.max)} Punkte extra. Wer bist du?</p><div class="names">${P.map(p=>`<button data-me="${p.id}">${esc(p.n)}</button>`).join('')}</div></div>`});return}
   $('low').hidden=false;const s=st();
   if((s.cur||null)!==lastCur){lastCur=s.cur||null;open=null}
   if(s.final)final();else{const t=open||s.cur;t?rate(t):lobby()}
@@ -203,11 +206,11 @@ function paint(t){const d=draft[t],m=mine(t);for(const k of['v','g']){const r=$(
 function list(){const s=st();if(s.final){put('list',{k:'none',h:()=>''});return}
   const isHost=DEMO||me===HOST;
   const h=`<h3>Reihenfolge</h3><ol>${order().map(id=>{const c=called(id),now=id===s.cur,m=mine(id),b=btl(id);
-    let sub=c?(b?esc(b.name):'Keine Flasche eingetragen'):b?'Flasche eingetragen':'Flasche fehlt noch',r='';
+    let sub=c?(b?esc(b.name):'Keine Flasche eingetragen'):b?(vol(b)==null?'Alkoholgehalt fehlt noch':'Flasche eingetragen'):'Flasche fehlt noch',r='';
     if(c&&id!==me)r=m?`<button data-open="${id}" aria-label="${esc(nm(id))}, deine Wertung ändern"><span class="own">${fmt(total(m.v,m.g))}</span></button>`:`<button data-open="${id}">Bewerten</button>`;
     else if(!c&&id===me)r=`<button data-a="bottle">${b?'Ändern':'Eintragen'}</button>`;
     else if(!c&&isHost)r=`<button data-call="${id}">Aufrufen</button>`;
-    return `<li class="${now?'now':''}"><div><strong>${esc(nm(id))}</strong><span class="small soft">${now?'Jetzt dran, ':''}${sub}</span></div>${r}</li>`}).join('')}</ol><p class="small soft">Du kannst deine Wertungen bis zum Finale ändern.</p>`;
+    return `<li class="${now?'now':''}"><div><strong>${esc(nm(id))}</strong><span class="small soft">${now?'Jetzt dran, ':''}${sub}</span></div>${r}</li>`}).join('')}</ol><p class="small soft">Du kannst deine Wertungen bis zum Finale ändern. Der Alkoholbonus kommt im Finale automatisch dazu: ab ${CONFIG.bonus.ab} % steigt er gleichmäßig bis ${fmt(CONFIG.bonus.max)} Punkte bei ${CONFIG.bonus.bis} %.</p>`;
   put('list',{k:h,h:()=>h})}
 function host(){const s=st(),H=$('host');H.hidden=!(DEMO||me===HOST);if(H.hidden)return;
   const next=order().find(i=>!called(i));let h='<h3>Gastgeber</h3>';
@@ -222,9 +225,9 @@ function final(){const a=ranking(),n=a.length,r=Math.min(st().reveal||0,n),shown
     const win=r===n,b=btl(x.id),bv=Math.max(...a.map(q=>q.av)),bg=Math.max(...a.map(q=>q.ag)),best=(k,m)=>a.filter(q=>Math.abs(q[k]-m)<1e-9).map(q=>esc(nm(q.id))).join(' und ');
     const winners=a.filter(q=>q.p===1);
     return `${win?Array.from({length:22},(_,i)=>`<span class="flake" style="left:${(i*37)%100}%;animation-duration:${7+i%5*2}s;animation-delay:-${i*1.3}s;scale:${.5+i%3*.4}"></span>`).join(''):''}
-    <div class="hero pop">${glass(x.c/1000)}<p class="soft">${win?(winners.length>1?'Geteilter Sieg':'Sieger des Abends'):'Platz '+x.p}</p><h1 class="${win&&winners.length<2?'big':''}">${win?winners.map(q=>esc(nm(q.id))).join(' und '):esc(nm(x.id))}</h1>${b&&!(win&&winners.length>1)?`<p><b>${esc(b.name)}</b><br><span class="soft">${btlSub(b)}</span></p>`:''}<div class="num" style="font-size:40px">${fmt(x.c/100,2)}</div></div>
+    <div class="hero pop">${glass(Math.min(1,x.c/1000))}<p class="soft">${win?(winners.length>1?'Geteilter Sieg':'Sieger des Abends'):'Platz '+x.p}</p><h1 class="${win&&winners.length<2?'big':''}">${win?winners.map(q=>esc(nm(q.id))).join(' und '):esc(nm(x.id))}</h1>${b&&!(win&&winners.length>1)?`<p><b>${esc(b.name)}</b><br><span class="soft">${btlSub(b)}</span></p>`:''}<div class="num" style="font-size:40px">${fmt(x.c/100,2)}</div></div>
     ${win?`<div class="awards" style="margin-top:28px"><div><p class="small soft">Bester Vortrag</p><h3>${best('av',bv)}</h3><p>${fmt(bv,2)}</p></div><div><p class="small soft">Bester Geschmack</p><h3>${best('ag',bg)}</h3><p>${fmt(bg,2)}</p></div></div>`:''}
-    <ol style="margin-top:32px">${shown.map(q=>`<li class="rank"><span class="num">${q.p}</span><div><strong>${esc(nm(q.id))}</strong><span class="small soft">${esc(btl(q.id)?.name||'')}</span></div><span class="num">${fmt(q.c/100,2)}</span><div class="bars"><span>Vortrag</span><i style="--w:${q.av*10}%"></i><span>${fmt(q.av,2)}</span><span>Geschmack</span><i style="--w:${q.ag*10}%"></i><span>${fmt(q.ag,2)}</span></div></li>`).join('')}</ol>`}},()=>r&&scrollTo({top:0,behavior:'smooth'}))}
+    <ol style="margin-top:32px">${shown.map(q=>`<li class="rank"><span class="num">${q.p}</span><div><strong>${esc(nm(q.id))}</strong><span class="small soft">${esc(btl(q.id)?.name||'')}</span></div><span class="num">${fmt(q.c/100,2)}</span><div class="bars"><span>Vortrag</span><i style="--w:${q.av*10}%"></i><span>${fmt(q.av,2)}</span><span>Geschmack</span><i style="--w:${q.ag*10}%"></i><span>${fmt(q.ag,2)}</span><span>Alkohol${vol(btl(q.id))==null?'':' '+esc(fmt(vol(btl(q.id)),0+!Number.isInteger(vol(btl(q.id)))))+'\u00a0%'}</span><i style="--w:${q.b/CONFIG.bonus.max*100}%"></i><span>+${fmt(q.b,2)}</span></div></li>`).join('')}</ol>`}},()=>r&&scrollTo({top:0,behavior:'smooth'}))}
 
 /* ---------- Aktionen ---------- */
 let nt;function note(t){$('note').textContent=t;$('note').hidden=false;clearTimeout(nt);nt=setTimeout(()=>$('note').hidden=true,3500)}
@@ -250,8 +253,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.a)act[d.a](b)});
 function clearDrafts(){for(const k in draft)delete draft[k]}
 const slide=e=>{const k=e.target.dataset?.k;if(!k)return;const t=open||st().cur;draft[t][k]=+e.target.value;paint(t)};
-document.addEventListener('input',slide);document.addEventListener('click',slide);
-$('bform').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const o={};for(const k of['name','sorte','ort','vol'])o[k]=$('b-'+k).value.trim();o.vol=o.vol.replace(/\s*%$/,'');if(!o.name){e.preventDefault();return}write({['schnaps/'+me]:o}).then(()=>note('Flasche gespeichert'))});
+document.addEventListener('input',slide);$('b-vol').addEventListener('input',e=>e.target.setCustomValidity(''));document.addEventListener('click',slide);
+$('bform').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const o={};for(const k of['name','sorte','ort','vol'])o[k]=$('b-'+k).value.trim();o.vol=o.vol.replace(/\s*%$/,'');if(!o.name){e.preventDefault();return}if(vol(o)==null){e.preventDefault();$('b-vol').setCustomValidity('Bitte eine Zahl eintragen, z. B. 40');$('b-vol').reportValidity();return}if(st().final){note('Im Finale lässt sich die Flasche nicht mehr ändern.');return}write({['schnaps/'+me]:o}).then(()=>note('Flasche gespeichert'))});
 
 /* ---------- Speicher ---------- */
 function setPath(o,p,v){const k=p.split('/');for(let i=0;i<k.length-1;i++)o=o[k[i]]??={};v===null?delete o[k.at(-1)]:o[k.at(-1)]=structuredClone(v)}
