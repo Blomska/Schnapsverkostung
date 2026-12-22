@@ -67,15 +67,24 @@ li strong{font:400 21px/1.2 Marcellus,Georgia,serif;display:block}
 li button{min-height:44px;padding:8px 14px;font-size:15px}
 li.now strong{color:var(--glow)}
 .own{font:400 22px/1 Marcellus,Georgia,serif}
-/* Finale */
+/* Rangliste */
 .rank{grid-template-columns:34px 1fr auto}
 .rank>.num:first-child{font-size:26px;color:var(--soft)}
 .rank>.num:last-child{font-size:26px}
-.bars{grid-column:2/-1;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:14px;color:var(--soft)}
-.bars i{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:var(--w);background:var(--glow)}
+.stack{grid-column:2/-1;display:flex;gap:2px;height:14px;margin-top:4px}.stack i{border-radius:3px}
+.a{--c:#f49a86}.b{--c:#f6e7e2}.c{--c:#5fa9b5}.stack i{background:var(--c)}
+.keys{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--soft)}.keys span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:6px}
+#list{display:grid;gap:34px}#list>h3+ol{margin-top:-24px}#list>p,#list>button{margin-top:-20px;justify-self:start}
+/* Auswertung im Alpenglühen */
+body.fin{background:#f3b5a6}.fin header,.fin #stage{--ink:#0d2b31;--soft:#1f4a55;color:var(--ink)}.fin #live.off{color:#7d1f10}
+.fin #stage{background:linear-gradient(#f3b5a6,#f9dcd2 45%,#fbeae3);padding-bottom:0}.fin #ridge{display:none}
+.cap{min-height:158px;display:grid;align-content:center;text-align:center;position:relative}.cap p{max-width:34ch;margin-inline:auto}.cap>*{grid-area:1/1}.cap>h1{grid-area:auto}.cap>h1+p{grid-area:auto;margin-top:8px}
+.ask{font:400 28px/1.2 Marcellus,Georgia,serif;align-self:center;animation:ask 3s forwards}@keyframes ask{0%,92%{opacity:1}to{opacity:0;visibility:hidden}}
+#peak{display:block;width:100%;overflow:visible;margin-top:4px}.fn{font:400 21px Marcellus,Georgia,serif;fill:#0d2b31}.fp{font:500 13.5px Figtree,system-ui,sans-serif;fill:#1f4a55}
+.late{animation:pop .6s 2.95s cubic-bezier(.2,.8,.2,1) backwards}#climb[hidden]{display:none}
 .big{font-size:clamp(56px,17vw,84px)}
 .pop{animation:pop .7s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:translateY(24px)}}
-.awards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:22px 20px;margin-top:16px}
 .flake{position:absolute;top:-10px;z-index:-1;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(24px,100vh)}}
 #stage{overflow:hidden;flex:none}body:has(#low[hidden]) #stage{flex:1}
@@ -85,8 +94,18 @@ dialog form{display:grid;gap:16px}
 label{display:grid;gap:6px;font-size:15px;color:var(--soft)}
 input:not([type=range]){font:16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:50px;padding:0 14px;width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#race{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:#e6eef0;color:#0d2b31;overflow:hidden}
+#race canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#race header{position:absolute;inset:0 0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 0;text-align:center}
+#race h2{font-size:32px}#race header p{font-size:15.5px}
+#skip{position:absolute;right:16px;bottom:max(12px,env(safe-area-inset-bottom));color:#0d2b31;background:#e6eef0cc;padding:8px 12px;text-decoration:none;border-radius:10px}
+#grid{position:absolute;inset:0;background:var(--bg);color:var(--ink);overflow-y:auto;display:grid;align-content:center;justify-items:center;gap:20px;padding:24px 20px}
+#grid ol{width:100%;max-width:420px;margin:0}
+#grid li{grid-template-columns:44px 1fr;min-height:0;padding:9px 0;animation:pop .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*90ms)}
+#grid li .num{font-size:30px;color:var(--soft)}#grid li strong{font-size:26px}#grid li:first-child .num,#grid li:first-child strong{color:var(--glow)}
+#grid button{width:100%;max-width:420px}
 #note{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:5;transform:translateX(-50%);background:var(--ink);color:var(--deep);border-radius:12px;padding:12px 18px;font-weight:500;font-size:15px;width:max-content;max-width:calc(100% - 32px)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}.flake{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.ask{display:none}.flake{display:none}}
 </style>
 </head>
 <body>
@@ -101,6 +120,7 @@ input:not([type=range]){font:16px Figtree,system-ui,sans-serif;color:var(--ink);
 <div class="two"><label>Herkunft<input id="b-ort" maxlength="40" autocomplete="off"></label><label>Alkohol in %<input id="b-vol" required maxlength="5" inputmode="decimal" autocomplete="off"></label></div>
 <button class="main" value="ok">Speichern</button><button type="button" class="text" data-close>Abbrechen</button></form></dialog>
 <dialog id="ask"><form method="dialog"><h3 id="ask-t"></h3><p id="ask-p" class="soft"></p><button class="main" value="ok" id="ask-ok"></button><button class="text" value="">Abbrechen</button></form></dialog>
+<dialog id="race" aria-labelledby="race-t"><canvas id="slope" aria-hidden="true"></canvas><header><h2 id="race-t">Auslosung</h2><p>Wer zuerst im Ziel ist, fängt an.</p></header><button class="text" id="skip" data-a="skip">Überspringen</button><div id="grid" hidden></div></dialog>
 <div id="note" role="status" hidden></div>
 
 <script>
@@ -110,7 +130,7 @@ const CONFIG={
   namen:['Lucci','Brauni','Kai','Mathis','Michi','Raphi','Moritz'],
   gastgeber:'Kai',
   vortrag:.8, geschmack:.2,          // Gewichtung
-  bonus:{ab:30,bis:60,max:.5},        // Alkoholbonus: 0 Punkte bis 30 %, dann gleichmäßig bis +0,5 bei 60 %
+  bonus:{ab:20,bis:60,max:1},         // Alkoholbonus: 0 Punkte bis 20 %, dann gleichmäßig bis +1 bei 60 %
   raum:'schnapsverkostung-2026',
   // Datenbank der Pegeltour, eigener Bereich rooms/<raum>; null = Probelauf ohne Speicherung
   firebase:{
@@ -133,6 +153,7 @@ const nm=id=>P.find(p=>p.id===id)?.n||'';
 const HOST=CONFIG.gastgeber.toLowerCase();
 const KEY=CONFIG.raum+(DEMO?'-probe':'');
 const mem={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
+const und=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a.at(-1):a.join('');
 const total=(v,g)=>v*CONFIG.vortrag+g*CONFIG.geschmack;
 const vol=b=>{const n=parseFloat(String(b?.vol??'').replace(',','.'));return n>=0&&n<=100?n:null};
 const bonus=b=>{const n=vol(b),c=CONFIG.bonus;return n==null?0:Math.min(1,Math.max(0,(n-c.ab)/(c.bis-c.ab)))*c.max};
@@ -173,20 +194,22 @@ const btl=id=>R.schnaps?.[id];
 const btlSub=b=>[b.sorte,b.ort,b.vol&&b.vol+'\u00a0%'].filter(Boolean).map(esc).join(', ');
 function ranking(){
   const a=order().filter(called).map(id=>{const v=Object.entries(votes(id)).filter(([k,x])=>k!==id&&nm(k)&&x).map(e=>e[1]);if(!v.length)return null;
-    const av=v.reduce((s,x)=>s+x.v,0)/v.length,ag=v.reduce((s,x)=>s+x.g,0)/v.length;const b=bonus(btl(id));return{id,av,ag,b,c:Math.round((total(av,ag)+b)*100+1e-6)}}).filter(Boolean).sort((x,y)=>y.c-x.c);
+    const av=v.reduce((s,x)=>s+x.v,0)/v.length,ag=v.reduce((s,x)=>s+x.g,0)/v.length;const b=bonus(btl(id)),z=v.map(x=>total(x.v,x.g));return{id,av,ag,b,lo:Math.min(...z),hi:Math.max(...z),c:Math.round((total(av,ag)+b)*100+1e-6)}}).filter(Boolean).sort((x,y)=>y.c-x.c);
   a.forEach((x,i)=>x.p=i&&a[i-1].c===x.c?a[i-1].p:i+1);return a}
 
 /* ---------- Anzeige ---------- */
 const cache={};
 function put(id,html,after){if(cache[id]===html.k)return false;cache[id]=html.k;$(id).innerHTML=html.h();after?.();return true}
 function render(){
+  if(!R||!me)document.body.classList.remove('fin');
+  if(R)checkDraw();
   $('me').hidden=!me;if(me)$('me').textContent=nm(me)+', wechseln';
   $('live').textContent=DEMO?'Probelauf mit Beispieldaten':online?'Verbunden':'Offline';$('live').className=DEMO||online?'':'off';
   if(!R){if(!cache.top)put('top',{k:'load',h:()=>`<div class="hero">${glass(1)}<h1>Schnapsverkostung</h1><p class="soft" id="wait">Der Abend wird geladen.</p></div>`});$('low').hidden=true;return}
-  if(!me){$('low').hidden=true;put('top',{k:'who',h:()=>`<div class="hero">${glass(1)}<h1>Schnapsverkostung</h1><p class="soft">Der Vortrag zählt ${CONFIG.vortrag*100} %, der Geschmack ${CONFIG.geschmack*100} %. Starke Schnäpse bekommen bis zu ${fmt(CONFIG.bonus.max)} Punkte extra. Wer bist du?</p><div class="names">${P.map(p=>`<button data-me="${p.id}">${esc(p.n)}</button>`).join('')}</div></div>`});return}
+  if(!me){$('low').hidden=true;put('top',{k:'who',h:()=>`<div class="hero">${glass(1)}<h1>Schnapsverkostung</h1><p class="soft">Der Vortrag zählt ${CONFIG.vortrag*100} %, der Geschmack ${CONFIG.geschmack*100} %. Starke Schnäpse bekommen bis zu ${fmt(CONFIG.bonus.max,CONFIG.bonus.max%1?1:0)} ${CONFIG.bonus.max===1?'Punkt':'Punkte'} extra. Wer bist du?</p><div class="names">${P.map(p=>`<button data-me="${p.id}">${esc(p.n)}</button>`).join('')}</div></div>`});return}
   $('low').hidden=false;const s=st();
   if((s.cur||null)!==lastCur){lastCur=s.cur||null;open=null}
-  if(s.final)final();else{const t=open||s.cur;t?rate(t):lobby()}
+  document.body.classList.toggle('fin',!!s.final);if(s.final)final();else{const t=open||s.cur;t?rate(t):lobby()}
   host();list()}
 function lobby(){const b=btl(me);put('top',{k:'lobby'+me+JSON.stringify(b||0),h:()=>`<div class="hero">${glass(1)}<h1>Hallo ${esc(nm(me))}</h1>${b?`<p>Du bringst <b>${esc(b.name)}</b> mit.<br><span class="soft">${btlSub(b)}</span></p><button data-a="bottle">Flasche ändern</button>`:`<p class="soft">Trag deinen Schnaps ein. Die anderen sehen ihn erst, wenn du dran bist.</p><button class="main" data-a="bottle">Flasche eintragen</button>`}</div>`})}
 function rate(t){
@@ -203,31 +226,100 @@ function rate(t){
 function paint(t){const d=draft[t],m=mine(t);for(const k of['v','g']){const r=$('r-'+k);if(!r)return;const x=d[k];r.classList.toggle('unset',x==null);r.value=x??5.5;r.style.setProperty('--p',x==null?'0%':(x-1)/9*100+'%');$('n-'+k).textContent=x==null?'–':fmt(x);r.setAttribute('aria-valuetext',x==null?'noch nicht bewertet':fmt(x))}
   const ok=d.v!=null&&d.g!=null,c=ok?total(d.v,d.g):0;fill($('top'),ok?c/10:0);$('tot').textContent=ok?fmt(c):'';
   const same=m&&m.v===d.v&&m.g===d.g,b=$('send');b.disabled=!ok||same;b.textContent=same?(pend[t]?'Wird gesendet, sobald du Netz hast':'Wertung gespeichert'):m?'Wertung ändern':ok?'Wertung abgeben':'Beide Regler setzen'}
-function list(){const s=st();if(s.final){put('list',{k:'none',h:()=>''});return}
+function list(){const s=st();if(s.final)return;
   const isHost=DEMO||me===HOST;
-  const h=`<h3>Reihenfolge</h3><ol>${order().map(id=>{const c=called(id),now=id===s.cur,m=mine(id),b=btl(id);
+  const h=`<h3>Reihenfolge</h3><ol>${order().map((id,i)=>{const c=called(id),now=id===s.cur,m=mine(id),b=btl(id);
     let sub=c?(b?esc(b.name):'Keine Flasche eingetragen'):b?(vol(b)==null?'Alkoholgehalt fehlt noch':'Flasche eingetragen'):'Flasche fehlt noch',r='';
     if(c&&id!==me)r=m?`<button data-open="${id}" aria-label="${esc(nm(id))}, deine Wertung ändern"><span class="own">${fmt(total(m.v,m.g))}</span></button>`:`<button data-open="${id}">Bewerten</button>`;
     else if(!c&&id===me)r=`<button data-a="bottle">${b?'Ändern':'Eintragen'}</button>`;
     else if(!c&&isHost)r=`<button data-call="${id}">Aufrufen</button>`;
-    return `<li class="${now?'now':''}"><div><strong>${esc(nm(id))}</strong><span class="small soft">${now?'Jetzt dran, ':''}${sub}</span></div>${r}</li>`}).join('')}</ol><p class="small soft">Du kannst deine Wertungen bis zum Finale ändern. Der Alkoholbonus kommt im Finale automatisch dazu: ab ${CONFIG.bonus.ab} % steigt er gleichmäßig bis ${fmt(CONFIG.bonus.max)} Punkte bei ${CONFIG.bonus.bis} %.</p>`;
+    return `<li class="${now?'now':''}"><div><strong>${s.draw?i+1+'. ':''}${esc(nm(id))}</strong><span class="small soft">${now?'Jetzt dran, ':''}${sub}</span></div>${r}</li>`}).join('')}</ol>${s.draw&&!s.cur?'<button class="text" data-a="replay">Rennen noch einmal ansehen</button>':''}<p class="small soft">Du kannst deine Wertungen bis zur Auswertung ändern. Der Alkoholbonus kommt in der Auswertung automatisch dazu: ab ${CONFIG.bonus.ab} % steigt er gleichmäßig bis ${fmt(CONFIG.bonus.max,CONFIG.bonus.max%1?1:0)} ${CONFIG.bonus.max===1?'Punkt':'Punkte'} bei ${CONFIG.bonus.bis} %.</p>`;
   put('list',{k:h,h:()=>h})}
 function host(){const s=st(),H=$('host');H.hidden=!(DEMO||me===HOST);if(H.hidden)return;
   const next=order().find(i=>!called(i));let h='<h3>Gastgeber</h3>';
   if(s.final){const n=ranking().length,r=s.reveal||0;h+=r<n?`<button class="main" data-a="reveal">Platz ${ranking()[n-1-r].p} aufdecken</button>`:'';h+='<button class="text" data-a="back">Zurück zur Abstimmung</button>'}
-  else{if(!s.cur)h+=`<div class="row"><button data-a="shuffle">Reihenfolge auslosen</button><button class="main" data-call="${next}">Mit ${esc(nm(next))} starten</button></div>`;
-    else h+=next?`<button class="main" data-call="${next}">Weiter zu ${esc(nm(next))}</button><button class="text" data-a="final">Finale vorziehen</button>`:'<button class="main" data-a="final">Finale starten</button>'}
+  else{if(!s.cur)h+=s.draw?`<div class="row"><button data-a="shuffle">Neu auslosen</button><button class="main" data-call="${next}">Mit ${esc(nm(next))} starten</button></div>`:`<button class="main" data-a="shuffle">Reihenfolge auslosen</button><p class="small soft">Das Rennen läuft gleichzeitig auf allen Handys, auf denen die Seite offen ist.</p><div class="row"><button data-call="${next}">Mit ${esc(nm(next))} starten</button></div>`;
+    else h+=next?`<button class="main" data-call="${next}">Weiter zu ${esc(nm(next))}</button><button class="text" data-a="final">Auswertung vorziehen</button>`:'<button class="main" data-a="final">Auswertung starten</button>'}
   h+='<button class="text" data-a="reset">Abend zurücksetzen</button>';put('host',{k:h,h:()=>h})}
-function final(){const a=ranking(),n=a.length,r=Math.min(st().reveal||0,n),shown=a.slice(n-r),x=shown[0];
-  put('top',{k:'f'+r+JSON.stringify(a)+JSON.stringify(R.schnaps||0),h:()=>{
-    if(!n)return `<div class="hero">${glass(0)}<h2>Noch keine Wertungen</h2></div>`;
-    if(!r)return `<div class="hero">${glass(0)}<h1>Finale</h1><p class="soft">Alle Wertungen sind drin. ${CONFIG.gastgeber} deckt die Plätze von hinten auf.</p></div>`;
-    const win=r===n,b=btl(x.id),bv=Math.max(...a.map(q=>q.av)),bg=Math.max(...a.map(q=>q.ag)),best=(k,m)=>a.filter(q=>Math.abs(q[k]-m)<1e-9).map(q=>esc(nm(q.id))).join(' und ');
-    const winners=a.filter(q=>q.p===1);
-    return `${win?Array.from({length:22},(_,i)=>`<span class="flake" style="left:${(i*37)%100}%;animation-duration:${7+i%5*2}s;animation-delay:-${i*1.3}s;scale:${.5+i%3*.4}"></span>`).join(''):''}
-    <div class="hero pop">${glass(Math.min(1,x.c/1000))}<p class="soft">${win?(winners.length>1?'Geteilter Sieg':'Sieger des Abends'):'Platz '+x.p}</p><h1 class="${win&&winners.length<2?'big':''}">${win?winners.map(q=>esc(nm(q.id))).join(' und '):esc(nm(x.id))}</h1>${b&&!(win&&winners.length>1)?`<p><b>${esc(b.name)}</b><br><span class="soft">${btlSub(b)}</span></p>`:''}<div class="num" style="font-size:40px">${fmt(x.c/100,2)}</div></div>
-    ${win?`<div class="awards" style="margin-top:28px"><div><p class="small soft">Bester Vortrag</p><h3>${best('av',bv)}</h3><p>${fmt(bv,2)}</p></div><div><p class="small soft">Bester Geschmack</p><h3>${best('ag',bg)}</h3><p>${fmt(bg,2)}</p></div></div>`:''}
-    <ol style="margin-top:32px">${shown.map(q=>`<li class="rank"><span class="num">${q.p}</span><div><strong>${esc(nm(q.id))}</strong><span class="small soft">${esc(btl(q.id)?.name||'')}</span></div><span class="num">${fmt(q.c/100,2)}</span><div class="bars"><span>Vortrag</span><i style="--w:${q.av*10}%"></i><span>${fmt(q.av,2)}</span><span>Geschmack</span><i style="--w:${q.ag*10}%"></i><span>${fmt(q.ag,2)}</span><span>Alkohol${vol(btl(q.id))==null?'':' '+esc(fmt(vol(btl(q.id)),0+!Number.isInteger(vol(btl(q.id)))))+'\u00a0%'}</span><i style="--w:${q.b/CONFIG.bonus.max*100}%"></i><span>+${fmt(q.b,2)}</span></div></li>`).join('')}</ol>`}},()=>r&&scrollTo({top:0,behavior:'smooth'}))}
+/* Der Gipfelaufstieg: Station 0 ist der letzte Platz, die letzte Station der Gipfel */
+function peak(a,r){const n=a.length,at=j=>{if(j===n-1)return[195,84];const y=398-j*(398-148)/Math.max(1,n-2);return[195+(j%2?1:-1)*(y-70)*.27,y]};
+  const pts=[[195,476],...a.map((_,j)=>at(j))],line=k=>'M'+pts.slice(0,k+1).map(p=>p.join(' ')).join('L');
+  const flag=(q,j)=>{const[x,y]=at(j),top=j===n-1,L=!top&&j%2===0,mine=q.id===me,late=j===r-1;return `<g class="${late?'late':''}"><path d="M${x} ${y}V${y-(top?44:30)}" stroke="#0d2b31" stroke-width="2" stroke-linecap="round"/><path d="M${x} ${y-(top?44:30)}l${(L?-1:1)*(top?30:20)} ${top?9:6} ${(L?1:-1)*(top?30:20)} ${top?9:6}Z" fill="${top||mine?'#e0604a':'#2c6470'}"/><text x="${x+(L?-12:top?36:12)}" y="${y-(top?30:4)}" text-anchor="${L?'end':'start'}" class="fn">${esc(nm(q.id))}</text><text x="${x+(L?-12:top?36:12)}" y="${y+(top?-12:13)}" text-anchor="${L?'end':'start'}" class="fp">${q.p}. Platz, ${fmt(q.c/100,2)}</text></g>`};
+  const tree=(x,y,z)=>`<path transform="translate(${x} ${y})scale(${z})" d="M0-44 11-26H6L16-10H8L20 8H-20L-8-10H-16L-6-26H-11Z"/>`;
+  return `<svg id="peak" viewBox="0 0 390 480" role="img" aria-label="Berg mit den aufgedeckten Plätzen"><defs><linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3ecef"/></linearGradient></defs>
+  <circle cx="72" cy="96" r="24" fill="#fff6ea"/><path fill="#e9b3aa" d="M-700 480V330L-560 230-430 320-300 190-180 300-70 210 30 310 130 230 260 310 350 200 470 300 590 180 730 310 860 220 1100 340V480Z"/>
+  <path fill="url(#pk)" d="M195 84 222 128 238 142 262 196 292 236 306 280 352 340 380 400 470 480H-80L10 398 40 336 84 282 100 236 130 194 150 146 172 122Z"/>
+  <path fill="#c4d6dc" d="M195 84 222 128 238 142 262 196 292 236 306 280 352 340 380 400 470 480H300L262 410 276 350 240 300 246 246 214 200 220 158 200 126Z"/>
+  <path d="${line(n)}" fill="none" stroke="#7d9ba4" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/><path id="way" d="${r?line(r):''}" fill="none" stroke="#e0604a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  ${a.map((_,j)=>j<r?'':`<circle cx="${at(j)[0]}" cy="${at(j)[1]}" r="4.5" fill="#fff" stroke="#2c6470" stroke-width="2"/>`).join('')}
+  <path fill="#1f4a55" d="M-700 480V430L-420 405-160 446-20 428 70 456 195 468 320 454 410 426 560 448 800 408 1100 440V480Z"/><g fill="#0f343c">${[[-60,452,1.1],[-22,462,.8],[14,470,.7],[338,468,.75],[372,456,1.05],[414,462,.85],[452,450,1.1]].map(t=>tree(...t)).join('')}</g><path fill="#092025" d="M-700 480V466L0 468 195 476 390 467 1100 464V480Z"/>
+  ${a.slice(0).reverse().map((q,j)=>j<r?flag(q,j):'').join('')}
+  <g id="climb" hidden><path d="M-7 0 5 1M-3-1-1-9 4-1" stroke="#0d2b31" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-1-9 1-18" stroke="#e0604a" stroke-width="7" stroke-linecap="round"/><path d="M-5-10-4-17" stroke="#0d2b31" stroke-width="5" stroke-linecap="round"/><path d="M2-15 8-11M9-15 7 1" stroke="#0d2b31" stroke-width="1.8" stroke-linecap="round"/><circle cx="3" cy="-24" r="4.2" fill="#0d2b31"/></g></svg>`}
+const CLIMB=3000;let clraf=0;
+function climb(){cancelAnimationFrame(clraf);const w=$('way'),g=$('climb');if(!w?.getAttribute('d')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const L=w.getTotalLength(),t0=performance.now();w.style.strokeDasharray=L;g.removeAttribute('hidden');
+  const step=now=>{if(!g.isConnected)return;const u=Math.min(1,(now-t0)/CLIMB),e=u*u*(3-2*u),p=w.getPointAtLength(L*e),q=w.getPointAtLength(Math.min(L,L*e+2)),d=q.x<p.x-.1?-1:1;
+    w.style.strokeDashoffset=L*(1-e);g.setAttribute('transform',`translate(${p.x} ${p.y-Math.abs(Math.sin(now/110))*2.5}) scale(${d*1.15} 1.15)`);
+    if(u<1)clraf=requestAnimationFrame(step);else{w.style.strokeDasharray='';g.setAttribute('hidden','')}};clraf=requestAnimationFrame(step)}
+function final(){const a=ranking(),n=a.length,r=Math.min(st().reveal||0,n),x=a[n-r],win=n&&r===n,W=a.filter(q=>q.p===1),b=x&&btl(x.id);
+  put('top',{k:'f'+r+me+JSON.stringify(a)+JSON.stringify(R.schnaps||0),h:()=>{
+    if(!n)return '<div class="cap"><h1>Auswertung</h1><p>Noch hat niemand eine Wertung bekommen.</p></div>';
+    const cap=!r?`<h1>Auswertung</h1><p>${esc(CONFIG.gastgeber)} deckt die Plätze von hinten auf. Oben am Gipfel wartet der Sieg.</p>`
+      :`<p class="ask">${win?'Wer steht ganz oben?':`Wer holt Platz ${x.p}?`}</p><div class="late"><p>${win?(W.length>1?'Geteilter Sieg':'Sieger des Abends'):'Platz '+x.p}</p><h1 class="${win&&W.length<2?'big':''}">${win?und(W.map(q=>esc(nm(q.id)))):esc(nm(x.id))}</h1>${b&&!(win&&W.length>1)?`<p><b>${esc(b.name)}</b></p>`:''}</div>`;
+    return `${win?Array.from({length:26},(_,i)=>`<span class="flake" style="left:${(i*37)%100}%;animation-duration:${7+i%5*2}s;animation-delay:-${i*1.3}s;scale:${.6+i%3*.45}"></span>`).join(''):''}<div class="cap">${cap}</div>${peak(a,r)}`}},()=>{if(r){scrollTo({top:0,behavior:'smooth'});climb()}});
+  // Auswertung unter dem Berg
+  const V=vol,mx=(k,f)=>{const m=Math.max(...a.map(k));return{w:und(a.filter(q=>Math.abs(k(q)-m)<1e-9).map(q=>esc(nm(q.id)))),t:f(m)}};
+  let h='';if(r){
+    if(win){const s=mx(q=>V(btl(q.id))??-1,m=>m<0?'':fmt(m,m%1?1:0)+'\u00a0% Alkohol'),z=mx(q=>q.hi-q.lo,m=>m),u=a.reduce((p,q)=>q.hi-q.lo>p.hi-p.lo?q:p);
+      const A=[['Bester Vortrag',mx(q=>q.av,m=>fmt(m,2)+' im Schnitt')],['Bester Geschmack',mx(q=>q.ag,m=>fmt(m,2)+' im Schnitt')]];if(s.t)A.push(['Stärkste Flasche',s]);if(z.t>0)A.push(['Am meisten umstritten',{w:esc(nm(u.id)),t:`Wertungen von ${fmt(u.lo)} bis ${fmt(u.hi)}`}]);
+      h+=`<div class="late"><h3>Sonderpreise</h3><div class="awards">${A.map(([t,v])=>`<div><p class="small soft">${t}</p><h3>${v.w}</h3><p class="small">${v.t}</p></div>`).join('')}</div></div>`}
+    const top=10+CONFIG.bonus.max;
+    h+=`<div><h3>So kamen die Punkte zustande</h3><ol>${a.slice(n-r).map((q,i)=>{const l=V(btl(q.id));return `<li class="rank ${i?'':'late'}"><span class="num">${q.p}</span><div><strong>${esc(nm(q.id))}</strong><span class="small soft">${esc(btl(q.id)?.name||'')}</span></div><span class="num">${fmt(q.c/100,2)}</span><div class="stack" aria-hidden="true"><i class="a" style="width:${q.av*CONFIG.vortrag/top*100}%"></i><i class="b" style="width:${q.ag*CONFIG.geschmack/top*100}%"></i><i class="c" style="width:${q.b/top*100}%"></i></div><div class="keys"><span class="a">Vortrag ${fmt(q.av,2)}</span><span class="b">Geschmack ${fmt(q.ag,2)}</span><span class="c">${l==null?'Alkohol':fmt(l,l%1?1:0)+'\u00a0%'} +${fmt(q.b,2)}</span></div></li>`}).join('')}</ol></div>`}
+  put('list',{k:'F'+h,h:()=>h})}
+
+/* ---------- Auslosung als Parallelslalom ----------
+   Die Reihenfolge steht schon fest. Alle Handys zeigen dasselbe Rennen, weil es aus der Losnummer berechnet wird. */
+let seenDraw,raf=0;
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function checkDraw(){const d=st().draw||0;if(seenDraw===undefined){seenDraw=d;return}
+  if(d!==seenDraw){seenDraw=d;if(d&&me&&!st().cur)race(d)}
+  if(st().cur&&$('race').open)$('race').close()}
+function grid(){cancelAnimationFrame(raf);$('skip').hidden=true;const g=$('grid');g.innerHTML=`<h2>Startreihenfolge</h2><ol>${order().map((id,i)=>`<li style="--i:${i}"><span class="num">${i+1}</span><strong>${esc(nm(id))}</strong></li>`).join('')}</ol><button class="main" data-a="skip">Alles klar</button>`;g.hidden=false;g.querySelector('button').focus()}
+function race(seed){
+  cancelAnimationFrame(raf);const dlg=$('race'),cv=$('slope'),c=cv.getContext('2d'),o=order(),n=P.length;
+  $('grid').hidden=true;$('skip').hidden=false;if(!dlg.open)dlg.showModal();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return grid();
+  const COUNT=2400,sk=P.map((p,i)=>{const q=rng(seed%1e9+i*7919),k=o.indexOf(p.id);return{id:p.id,k,T:5600+k*560,a:.05+q()*.07,b:(q()-.5)*.16,f:q()*6.28}});
+  const trees=(q=>Array.from({length:26},()=>[q(),q(),.7+q()*.7]))(rng(seed%1e9));
+  const prog=(s,t)=>{const u=Math.min(1,Math.max(0,t/s.T));return Math.max(0,u+Math.sin(Math.PI*u)*(s.b+s.a*Math.sin(u*9+s.f)))};
+  const t0=performance.now();
+  const draw=now=>{
+    const t=now-t0-COUNT,W=cv.clientWidth,H=cv.clientHeight,r=Math.min(2,devicePixelRatio||1);
+    if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+    c.setTransform(r,0,0,r,0,0);
+    const w=Math.min(W,680),x0=(W-w)/2+6,lw=(w-12)/n,top=128,fin=H-196,len=fin-top,amp=Math.min(12,lw*.2);
+    const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f6c6b8');bg.addColorStop(.22,'#f3e3df');bg.addColorStop(.5,'#eef3f4');bg.addColorStop(1,'#d3e0e4');c.fillStyle=bg;c.fillRect(0,0,W,H);
+    if(W>760)for(const[a,b,z]of trees){const x=a<.5?a*2*(x0-40):x0+w+20+(a-.5)*2*(x0-40),y=90+b*(H-120);for(const[d,h]of[[0,1],[9,1.25],[19,1.5]]){c.fillStyle='#1f4a55';c.beginPath();c.moveTo(x,y+d*z-10*z);c.lineTo(x+11*h*z,y+(d+10)*z);c.lineTo(x-11*h*z,y+(d+10)*z);c.fill()}}
+    const X=(i,p)=>x0+lw*(i+.5)+amp*Math.sin(p*Math.PI*6);
+    // Tore
+    for(let g=0;g<6;g++){const p=(g+.5)/6,y=top+p*len,s=g%2?-1:1;for(let i=0;i<n;i++){const x=x0+lw*(i+.5)-s*amp*.35;c.strokeStyle=c.fillStyle=g%2?'#2c6470':'#e0705a';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y+6);c.lineTo(x,y-12);c.stroke();c.beginPath();c.moveTo(x,y-12);c.lineTo(x-s*8,y-8.5);c.lineTo(x,y-5);c.fill()}}
+    // Ziel
+    const q=8;for(let a=0;a*q<w-12;a++)for(let b=0;b<2;b++){c.fillStyle=(a+b)%2?'#0d2b31':'#fff';c.fillRect(x0+a*q,fin+18+b*q,Math.min(q,w-12-a*q),q)}
+    c.textAlign='center';
+    sk.forEach((s,i)=>{const p=prog(s,t),done=t>=s.T,after=done?1-Math.exp(-(t-s.T)/260):0,y=top+p*len+after*56,x=X(i,p),mine=s.id===me;
+      c.strokeStyle='#9fb9c1';c.lineWidth=1.3;for(const d of[-3,3]){c.beginPath();for(let k=0,m=Math.ceil(p*70);k<=m;k++){const v=Math.min(p,k/70);c[k?'lineTo':'moveTo'](X(i,v)+d,top+v*len)}if(done)c.lineTo(x+d,y);c.stroke()}
+      const tilt=done||t<0?0:-Math.cos(p*Math.PI*6)*.5;
+      c.save();c.translate(x,y);c.fillStyle='#0d2b3122';c.beginPath();c.ellipse(5,4,10,12,0,0,7);c.fill();c.rotate(tilt);
+      c.strokeStyle='#0d2b31';c.lineWidth=2.4;c.lineCap='round';for(const d of[-4,4]){c.beginPath();c.moveTo(d,-14);c.lineTo(d,15);c.stroke()}
+      c.lineWidth=1.4;for(const d of[-1,1]){c.beginPath();c.moveTo(d*8,1);c.lineTo(d*13,-11);c.stroke()}
+      c.fillStyle=mine?'#e0604a':'#2c6470';c.beginPath();c.ellipse(0,0,9.5,7,0,0,7);c.fill();c.fillStyle='#fff6ee';c.beginPath();c.arc(0,1.5,4.6,0,7);c.fill();c.restore();
+      c.fillStyle=mine?'#a93422':'#0d2b31';c.font=`600 ${lw<50?13:15}px Figtree,system-ui,sans-serif`;c.strokeStyle='#eef3f4';c.lineWidth=4;c.lineJoin='round';c.strokeText(nm(s.id),x0+lw*(i+.5),done?fin+100:y+31);c.fillText(nm(s.id),x0+lw*(i+.5),done?fin+100:y+31);
+      if(done){c.globalAlpha=after;c.font='34px Marcellus,Georgia,serif';c.fillText(s.k+1,x0+lw*(i+.5),fin+134+(1-after)*12);c.globalAlpha=1}});
+    if(t<500){const v=t<0?Math.ceil(-t/800):'Los!',f=t<0?(-t%800)/800:1-t/500;c.globalAlpha=t<0?Math.min(1,f*2.5):Math.max(0,f);c.fillStyle='#0d2b31';c.font=`${Math.round(130+(1-f)*30)}px Marcellus,Georgia,serif`;c.fillText(v,W/2,top+len/2+40);c.globalAlpha=1}
+    if(t>5600+(n-1)*560+1500)return grid();
+    raf=requestAnimationFrame(draw)};
+  raf=requestAnimationFrame(draw)}
+$('race').addEventListener('close',()=>cancelAnimationFrame(raf));
 
 /* ---------- Aktionen ---------- */
 let nt;function note(t){$('note').textContent=t;$('note').hidden=false;clearTimeout(nt);nt=setTimeout(()=>$('note').hidden=true,3500)}
@@ -237,9 +329,11 @@ function sendVote(t){const v=pend[t],who=v.w,{w,...x}=v;store.update({[`votes/${
 const act={
   bottle(){const b=btl(me)||{};for(const k of['name','sorte','ort','vol'])$('b-'+k).value=b[k]||'';$('bottle').showModal()},
   send(e){const t=e.dataset.t,d=draft[t];if(st().final||t===me||d?.v==null||d.g==null)return;pend[t]={v:d.v,g:d.g,w:me};if(!DEMO)mem.set('offen',pend);render();sendVote(t)},
-  shuffle(){const o=P.map(p=>p.id);for(let i=o.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}write({'state/order':o}).then(()=>note('Reihenfolge ausgelost'))},
+  shuffle(){const o=P.map(p=>p.id);for(let i=o.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}write({'state/order':o,'state/draw':Date.now()})},
+  skip(){$('grid').hidden?grid():$('race').close()},
+  replay(){race(st().draw)},
   async final(){const m=order().filter(called).map(i=>[i,missing(i)]).filter(x=>x[1].length);
-    if(await ask('Finale starten?',m.length?'Es fehlen noch Wertungen. '+m.map(([i,x])=>`Für ${nm(i)}: ${x.map(nm).join(', ')}.`).join(' '):'Danach kann niemand mehr Wertungen ändern.','Finale starten'))write({'state/final':true,'state/reveal':0})},
+    if(await ask('Auswertung starten?',m.length?'Es fehlen noch Wertungen. '+m.map(([i,x])=>`Für ${nm(i)}: ${x.map(nm).join(', ')}.`).join(' '):'Danach kann niemand mehr Wertungen ändern.','Auswertung starten'))write({'state/final':true,'state/reveal':0})},
   reveal(){write({'state/reveal':Math.min((st().reveal||0)+1,ranking().length)})},
   back(){write({'state/final':null,'state/reveal':null})},
   async reset(){if(await ask('Abend zurücksetzen?','Alle Wertungen und die Reihenfolge werden für alle gelöscht. Die Flaschen bleiben eingetragen.','Zurücksetzen')){for(const k in draft)delete draft[k];write({votes:null,state:null})}}
@@ -254,7 +348,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 function clearDrafts(){for(const k in draft)delete draft[k]}
 const slide=e=>{const k=e.target.dataset?.k;if(!k)return;const t=open||st().cur;draft[t][k]=+e.target.value;paint(t)};
 document.addEventListener('input',slide);$('b-vol').addEventListener('input',e=>e.target.setCustomValidity(''));document.addEventListener('click',slide);
-$('bform').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const o={};for(const k of['name','sorte','ort','vol'])o[k]=$('b-'+k).value.trim();o.vol=o.vol.replace(/\s*%$/,'');if(!o.name){e.preventDefault();return}if(vol(o)==null){e.preventDefault();$('b-vol').setCustomValidity('Bitte eine Zahl eintragen, z. B. 40');$('b-vol').reportValidity();return}if(st().final){note('Im Finale lässt sich die Flasche nicht mehr ändern.');return}write({['schnaps/'+me]:o}).then(()=>note('Flasche gespeichert'))});
+$('bform').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const o={};for(const k of['name','sorte','ort','vol'])o[k]=$('b-'+k).value.trim();o.vol=o.vol.replace(/\s*%$/,'');if(!o.name){e.preventDefault();return}if(vol(o)==null){e.preventDefault();$('b-vol').setCustomValidity('Bitte eine Zahl eintragen, z. B. 40');$('b-vol').reportValidity();return}if(st().final){note('Während der Auswertung lässt sich die Flasche nicht mehr ändern.');return}write({['schnaps/'+me]:o}).then(()=>note('Flasche gespeichert'))});
 
 /* ---------- Speicher ---------- */
 function setPath(o,p,v){const k=p.split('/');for(let i=0;i<k.length-1;i++)o=o[k[i]]??={};v===null?delete o[k.at(-1)]:o[k.at(-1)]=structuredClone(v)}
