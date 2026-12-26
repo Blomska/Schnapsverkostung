@@ -63,6 +63,11 @@ dialog.k{background:var(--sun)}dialog::backdrop{background:#04212be0}
 #db button{width:100%;font-size:17px}#dlg>button{width:100%;min-height:58px;font-size:19px}
 .pick{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;text-align:left;font-weight:800;font-size:18px}#db .pick button{width:52px;font-size:22px;padding:0}
 #al{background:var(--lava);padding:22px}#al h3{font-size:34px}#press{width:100%;min-height:210px;font:400 46px "Lilita One",sans-serif;background:var(--ink);color:#fff;margin-top:16px}
+#wd{background:linear-gradient(#0d5870,#07313f);color:#fff;padding:20px 16px}#wd h3{font-size:30px;min-height:33px}
+#wheel{position:relative;width:min(300px,74vw);margin:14px auto}#wheel>svg{display:block;width:100%}#rot{transform-origin:200px 200px;transition:transform 3.4s cubic-bezier(.12,.7,.12,1)}
+#pin{position:absolute;left:50%;top:-10px;margin-left:-17px;width:34px;height:42px;background:var(--lava);clip-path:polygon(0 0,100% 0,50% 100%);z-index:1}
+.gone{opacity:.28}#wl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}#wl div{background:#ffffff1f;border-radius:14px;padding:9px;line-height:1.2}#wl b{display:block;font:400 21px "Lilita One",sans-serif;color:var(--sun)}#wl .now{outline:3px solid var(--lava)}
+#wd button{width:100%;min-height:56px;font-size:19px}.cnt{font-size:92px!important}
 </style></head><body>
 <header id="hd"><div class="w"><h1>Ice Age: das Trinkspiel</h1><p id="status">Je weiter der Film, desto freier das Bier.</p></div>
 <svg id="ice" viewBox="0 0 720 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Ein Bierkrug taut in einer Gletscherlandschaft aus einem Eisblock">
@@ -80,9 +85,9 @@ dialog.k{background:var(--sun)}dialog::backdrop{background:#04212be0}
 <p id="wait" class="lab">Verbinde …</p>
 <section id="iam" hidden><h2>Wer bist du?</h2><p style="margin:8px 0 14px">Dein Handy muss wissen, wer entdeckt und wer trinkt.</p><div id="names" class="row"></div></section>
 <section id="setup" hidden><h2>Das Rudel</h2><p>Trifft es im Film dein Tier, trinkst du. Wer eine Szene als Erster entdeckt, darf meistens verteilen.</p>
-<div id="players"></div><div class="row"><button class="chip" id="add">Mitspieler dazu</button><button class="chip" id="mix">Tiere auslosen</button></div>
+<div id="players"></div><div class="row"><button class="chip" id="add">Mitspieler dazu</button></div>
 <div class="row" role="group" aria-label="Stärke"><button class="chip" id="lv1">Locker</button><button class="chip" id="lv2">Normal</button></div><p class="lab" id="est"></p>
-<button class="go" id="start" style="width:100%;min-height:62px;font-size:20px">Film ab</button></section>
+<button class="go" id="mix" style="width:100%;min-height:62px;font-size:20px"></button><button class="go" id="start" style="width:100%;min-height:62px;font-size:20px">Film ab</button></section>
 <section id="next" hidden><p class="lab" id="nl"></p><h2 id="nt"></h2><p id="nw"></p><div class="row"><button class="go" id="hit">Entdeckt!</button><button class="quiet" id="skip">Verpasst</button></div><div id="strip" hidden></div></section>
 <p id="you" hidden><span id="yt"></span> <button id="water"></button><button id="sw">Ich bin wer anders</button></p>
 </div></main>
@@ -96,6 +101,7 @@ dialog.k{background:var(--sun)}dialog::backdrop{background:#04212be0}
 <p id="foot">Aussetzen geht immer. „Ab jetzt Wasser“ zählt dich weiter mit, nur ohne Alkohol.</p></div></section>
 <div id="dock" hidden><div class="w"><button class="go" id="scrat">Scrat-Alarm</button></div></div>
 <dialog id="dlg" aria-labelledby="dt"><h3 id="dt"></h3><div id="db"></div><button class="go" id="ok">Prost</button></dialog>
+<dialog id="wd" aria-labelledby="wt"><h3 id="wt" aria-live="polite"></h3><div id="wheel"><div id="pin"></div><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="198" fill="#fff"/><g id="rot"></g><circle cx="200" cy="200" r="34" fill="#fff"/><circle cx="200" cy="200" r="23" fill="#ff7a2f"/></svg></div><div id="wl"></div><button class="go" id="wo" hidden>Ab in die Eiszeit</button></dialog>
 <dialog id="al" aria-labelledby="at"><h3 id="at">Scrat ist da!</h3><p id="as"></p><button id="press">Drücken!</button></dialog>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -159,7 +165,7 @@ const reels=(o,spin)=>`<div class="reels${spin?' spin':''}">${[...o].map((c,i)=>
 const RAUM=location.hash==='#test'?'iceage-trinkspiel-test':'iceage-trinkspiel-2026';
 // Datenbank der Pegeltour, eigener Bereich rooms/<RAUM>
 const FB={apiKey:"AIzaSyA_DB7LjzisLyUFQb-Lx66BwCo_0LVK-y0",authDomain:"kiez-tour.firebaseapp.com",databaseURL:"https://kiez-tour-default-rtdb.europe-west1.firebasedatabase.app",projectId:"kiez-tour",storageBucket:"kiez-tour.firebasestorage.app",messagingSenderId:"82521173978",appId:"1:82521173978:web:a024334b23542ad01e9ae3"};
-const fresh=()=>({p:[['Brauni','D'],['Raphi','C'],['Michi','S',true],['Helm','M']].map(([n,t,x=false],i)=>({id:i+1,n,t,k:true,x,h:false})),lv:2,on:false});
+const fresh=()=>({p:[['Brauni','D'],['Raphi','C'],['Michi','S',true],['Helm','M']].map(([n,t,x=false],i)=>({id:i+1,n,t,k:true,x,h:false})),lv:2,on:false,dr:null});
 let G={...fresh(),log:[],bets:{},onl:{},al:null},ref=null,db=null,ready=false,online=false,me=null,seen=null,queue=[],shown=null,skew=0,lockT=0,lastC=-1,dist=null,cb=null,tn=0,alT={},hide=new Set();
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 me=get(RAUM+'-ich')??(RAUM.endsWith('test')?null:get('kevin-trinkspiel-2026-ich'));
@@ -169,7 +175,7 @@ const P=i=>G.p.find(p=>p.id==i),nm=p=>p?(p.n.trim()||'Spieler '+(G.p.indexOf(p)+
 const tier=p=>isR(p)&&p.t=='C'?'Scrat, Originalgröße':TIER[p.t];
 const am=n=>G.lv==1?Math.ceil(n/2):n,sl=n=>n+(n==1?'\u00a0Schluck':'\u00a0Schlücke');
 const who=([,w,n,k])=>k?'Alle: ein Schnaps':w=='g'?'Entdecker dreht am Automaten':w=='b'?'Zwei werden Rudel-Partner':w=='w'?'Alle: ein Glas Wasser':w=='z'?'Falsch gewettet heißt trinken':({d:'Entdecker verteilt',o:'Alle außer dem Entdecker',a:'Alle',r:'Zufall, Entdecker ist sicher',p:'Wer’s war'}[w]||TIER[w])+': '+sl(am(n));
-const save=()=>ref?.child('game').set({p:G.p,lv:G.lv,on:G.on});
+const save=()=>ref?.child('game').set({p:G.p,lv:G.lv,on:G.on,dr:G.dr||null});
 const cur=()=>Math.max(-1,...G.log.filter(l=>l.s!=null).map(l=>l.s))+1;
 const pair=()=>G.log.findLast(l=>l.pair)?.pair;
 const title=l=>l.s!=null?S[l.s]?.[0]:l.r!=null?R[l.r]?.[0]:l.al?'Scrat-Alarm':l.f?'Fehlalarm':'Eiszeit-Automat';
@@ -194,13 +200,14 @@ function solve(w,n0,k,by){
   return{a,x:`Am meisten getrunken: ${top.map(i=>nm(P(i))).join(' und ')} mit ${mx==1?'einem Schluck':mx+' Schlücken'}. Scrat-Alarme: ${n}. ${a.length?'Falsch getippt haben:':'Keiner lag daneben.'}`}}
  const x=G.p.filter(p=>p.t==w);return{a:sips((x.length?x:[draw1(by)]).map(one),n)}}
 
-function drawPlayers(){$('players').innerHTML=G.p.map((p,i)=>`<div class="pl"><input id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Name Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p.n)}"><button class="chip" data-del="${p.id}" ${G.p.length<3?'hidden':''}>Entfernen</button><div class="o">${Object.entries(TIER).map(([t,n])=>`<button class="chip" data-t="${t}" data-p="${p.id}" aria-pressed="${p.t==t}">${n}</button>`).join('')}<button class="chip" data-f="k" data-p="${p.id}" aria-pressed="${p.k}">${p.k?'Mit Schnaps':'Ohne Schnaps'}</button><button class="chip" data-f="x" data-p="${p.id}" aria-pressed="${!!p.x}">Zufall ${p.x?'doppelt':'normal'}</button></div></div>`).join('')}
+function drawPlayers(){$('players').innerHTML=G.p.map((p,i)=>`<div class="pl"><input id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Name Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p.n)}"><button class="chip" data-del="${p.id}" ${G.p.length<3?'hidden':''}>Entfernen</button><p class="lab" style="grid-column:1/-1">${G.dr?tier(p):'Tier kommt gleich vom Rad'}</p><div class="o"><button class="chip" data-f="k" data-p="${p.id}" aria-pressed="${p.k}">${p.k?'Mit Schnaps':'Ohne Schnaps'}</button><button class="chip" data-f="x" data-p="${p.id}" aria-pressed="${!!p.x}">Zufall ${p.x?'doppelt':'normal'}</button></div></div>`).join('')}
 function draw(){
  $('wait').hidden=ready;const mine=P(me),ask=ready&&!mine&&me!==0,go=ready&&!ask,c=cur(),end=c>=S.length;
  $('iam').hidden=!ask;$('setup').hidden=!go||G.on;$('next').hidden=$('game').hidden=!go||!G.on;$('dock').hidden=!go||!G.on||!mine||end;$('you').hidden=!go;
  $('names').innerHTML=G.p.map(p=>`<button class="chip" data-me="${p.id}">${esc(nm(p))}</button>`).join('')+'<button class="chip" data-me="0">Nur zuschauen</button>';
- $('yt').textContent=mine?`Du bist ${nm(mine)}: ${tier(mine)}.`:'Du schaust nur zu.';$('water').hidden=!mine;$('water').textContent=mine?.h?'Wieder Bier':'Ab jetzt Wasser';
+ $('yt').textContent=mine?`Du bist ${nm(mine)}${G.dr||G.on?': '+tier(mine):''}.`:'Du schaust nur zu.';$('water').hidden=!mine;$('water').textContent=mine?.h?'Wieder Bier':'Ab jetzt Wasser';
  $('lv1').setAttribute('aria-pressed',G.lv==1);$('lv2').setAttribute('aria-pressed',G.lv==2);
+ $('start').hidden=!G.dr;$('mix').textContent=G.dr?'Rad noch einmal drehen':'Rad drehen: Wer wird welches Tier?';$('mix').className=G.dr?'quiet':'go';
  let e=0;const N=G.p.length;for(const[,w,n,k]of S)if(!k&&n)e+=w=='a'?am(n):w=='o'?am(n)*(N-1)/N:am(n)/N;
  $('est').textContent=`Die Szenen bringen im Schnitt rund ${Math.round(e)} Schlücke pro Kopf und höchstens drei Schnäpse. Alarm, Automat und Zocken kommen obendrauf.`;
  const f=G.on?Math.min(1,c/S.length):0;$('cr').setAttribute('y',70+f*205);$('pud').setAttribute('rx',110+f*130);
@@ -231,7 +238,15 @@ const note=(t,x)=>dialog(t,`<p>${x}</p>`,'Alles klar');
 const hash=k=>[...k].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 function joke(l,a){const h=hash(l.key);if(a.some(x=>isR(P(x.p))))return JR[h%JR.length];if(a.length<3&&a.some(x=>P(x.p)?.x&&/michi/i.test(P(x.p).n)))return JM[h%JM.length]}
 function lines(l){return[...l.a].sort((x,y)=>(y.p===me)-(x.p===me)).map(x=>{const p=P(x.p),n=x.s*mult(l,x.p);return`<div class="d"><b>${x.p===me?'Du':esc(nm(p))}${x.m?' als Rudel-Partner':''}</b><div class="big">${x.k?(p?.h?'Wasser-Kurzer':'Schnaps!'):n?sl(n)+(p?.h?' Wasser':''):'Nichts!'}</div></div>`}).join('')}
-function result(l,spin){shown=l.key;const mine=l.a.find(x=>x.p===me),j=joke(l,l.a),q=l.pair;
+// Schnaps: erst wenn alle bereit sind, zählt es auf jedem Handy gemeinsam runter
+const need=l=>G.p.filter(p=>G.onl?.[p.id]||p.id===me).map(p=>p.id);
+const allin=l=>!!l.rd?.go||need(l).every(i=>l.rd?.[i]);
+let sT={};
+function shot(l){shown=l.key;const n=l.a.filter(x=>!x.k).map(x=>nm(P(x.p))),mine=l.a.find(x=>x.p===me),go=sT[l.key]!=null||allin(l);
+ if(go){sT[l.key]??=Date.now();const c=3-Math.floor((Date.now()-sT[l.key])/1000);dialog(title(l),`<div class="d"><div class="big cnt">${c>0?c:'Prost!'}</div><p>${c>0?'Gläser hoch, alle zusammen':mine&&!mine.k?'Du stößt mit zwei Schlücken an.':'Weg damit!'}</p></div>`,c>0?'':'Geschafft',1);if(c>0)setTimeout(()=>{if(shown===l.key)shot(l)},250);return}
+ dialog(title(l),`<div class="d"><div class="big">Schnaps für alle!</div><p>Erst einschenken, dann trinken alle gleichzeitig.</p></div>${n.length?`<p class="lab">Ohne Schnaps, stößt mit zwei Schlücken an: ${esc(n.join(', '))}</p>`:''}<p>${need(l).map(i=>`<b>${esc(nm(P(i)))}</b> ${l.rd?.[i]?'ist bereit':'schenkt noch ein'}`).join('<br>')}</p>${me&&!l.rd?.[me]?`<button class="go" data-rd="${me}">Mein Glas ist voll</button>`:''}<button class="quiet" data-rd="go">Nicht warten, sofort anstoßen</button>`,'',1)}
+function shotTick(){const l=G.log.find(l=>l.key===shown);if(l&&S[l.s]?.[3]&&$('dlg').open&&sT[l.key]==null)shot(l)}
+function result(l,spin){if(l.s!=null&&S[l.s][3])return shot(l);shown=l.key;const mine=l.a.find(x=>x.p===me),j=joke(l,l.a),q=l.pair;
  let h='';if(l.g!=null)h+=reels(SL[l.g][0],spin);
  let b='';if(l.by&&!l.f)b+=`<p class="lab">${l.m?'Gedreht':'Entdeckt'} von ${l.by===me?'dir':esc(nm(P(l.by)))}</p>`;
  if(l.g!=null)b+=`<p><b>${SL[l.g][1]}</b></p>`;if(l.x)b+=`<p>${esc(l.x)}</p>`;
@@ -269,9 +284,28 @@ async function wrong(k){const L=G.log.find(l=>l.key===k);if(!L)return;const need
  if(r.committed&&r.snapshot.val()&&hit)ref.child('log').update({[k]:null,[ref.push().key]:{f:1,by:L.by,t:TS(),a:[{p:L.by,s:2,k:0}]}})}
 
 $('players').addEventListener('input',e=>{const p=P(e.target.dataset.id);if(p){p.n=e.target.value;clearTimeout(tn);tn=setTimeout(save,500)}});
-$('players').addEventListener('click',e=>{const d=e.target.dataset;if(d.t)P(d.p).t=d.t;else if(d.f)P(d.p)[d.f]=!P(d.p)[d.f];else if(d.del)G.p=G.p.filter(p=>p.id!=d.del);else return;save();drawPlayers();draw()});
+$('players').addEventListener('click',e=>{const d=e.target.dataset;if(d.f)P(d.p)[d.f]=!P(d.p)[d.f];else if(d.del)G.p=G.p.filter(p=>p.id!=d.del);else return;save();drawPlayers();draw()});
 $('add').onclick=()=>{G.p.push({id:Math.max(...G.p.map(p=>p.id),...G.log.flatMap(l=>l.a.map(a=>a.p)))+1,n:'',t:Object.keys(TIER).find(t=>!G.p.some(p=>p.t==t))||'M',k:true,x:false,h:false});save();drawPlayers();draw()};
-$('mix').onclick=()=>{const L=G.p.map((_,i)=>'MSDC'[i%4]).sort(()=>Math.random()-.5);G.p.forEach((p,i)=>p.t=L[i]);save();drawPlayers();draw()};
+$('mix').onclick=()=>{if(!online)return note('Gerade keine Verbindung','Versucht es gleich noch einmal.');
+ clearTimeout(tn);const mm=G.p.find(p=>/^mich/i.test(p.n.trim())),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ let L=[];while(L.length<G.p.length)L.push(...sh([...'MSDC']));if(mm){L.splice(L.indexOf('M'),1);mm.t='M'}
+ for(const p of G.p)if(p!==mm)p.t=L.shift();
+ let o=sh(G.p);if(o.at(-1)===mm)[o[0],o[o.length-1]]=[o.at(-1),o[0]]; // nicht als Letzter, sonst steht es vorher fest
+ G.dr=true;ref.update({game:{p:G.p,lv:G.lv,on:false,dr:true},rad:{t:TS(),k:ref.push().key,o:o.map(p=>({p:p.id,t:p.t}))}})};
+// Glücksrad: läuft auf allen Handys gleich, 5 Sekunden pro Person
+const IC={M:'<path d="M-24-20q-10 34 16 40M24-20q10 34-16 40" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>',S:'<path d="M-18 20q-8-20 0-38M0 22q-5-22 0-44M18 20q8-20 0-38" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>',D:'<path d="M-24-18h18q0 26-9 40-9-14-9-40zM6-18h18q0 26-9 40-9-14-9-40z" fill="#fff"/>',C:'<path d="M-16-4h32q0 20-16 28-16-8-16-28z" fill="#fff"/><path d="M-20-8q2-14 20-14t20 14z" fill="#ffd46b"/><path d="M0-22v-8" stroke="#ffd46b" stroke-width="5" stroke-linecap="round"/>'};
+const FA={M:'#8a4b2a',S:'#3f7d3a',D:'#b8431a',C:'#1b87a3'},TO='MSDC';
+$('rot').innerHTML=[...TO+TO].map((t,i)=>`<g class="sg" data-w="${t}" transform="rotate(${i*45} 200 200)"><path d="M200 200L127 24A190 190 0 0 1 273 24Z" fill="${FA[t]}" stroke="#fff" stroke-width="4"/><g transform="translate(200 105)">${IC[t]}</g><text x="200" y="60" text-anchor="middle" fill="#fff" font-size="29" font-family="Lilita One,sans-serif">${TIER[t]}</text></g>`).join('');
+let wi=0,wk=null,ws=-1;
+function wheel(){const W=G.rad,o=W&&Object.values(W.o||{});if(!W||hide.has(W.k)||G.on||now()-W.t>o.length*5000+90000){clearInterval(wi);wi=0;if($('wd').open)$('wd').close();return}
+ if(wk!==W.k){wk=W.k;ws=-1}if(!wi)wi=setInterval(wheel,150);if(!$('wd').open)$('wd').showModal();
+ const el=Math.max(0,now()-W.t),st=Math.min(o.length-1,Math.floor(el/5000)),fin=el>=o.length*5000-1400,hit=fin||el-st*5000>3600,x=o[st];
+ if(st!==ws){ws=st;const j=TO.indexOf(x.t),q=hash(W.k+st);$('rot').style.transform=`rotate(${1440*(st+1)-j*45-(q%2)*180+(q%29-14)}deg)`;
+  const used=o.length<=4?o.slice(0,st).map(y=>y.t):[];document.querySelectorAll('.sg').forEach(e=>e.classList.toggle('gone',used.includes(e.dataset.w)))}
+ const T=fin&&el>=o.length*5000?'Das Rudel steht!':hit?`${nm(P(x.p))} ist ${isR(P(x.p))&&x.t=='C'?'Scrat, Originalgröße':TIER[x.t]}!`:`${nm(P(x.p))} ist dran …`;if($('wt').textContent!==T)$('wt').textContent=T;
+ const H=o.map((y,i)=>`<div class="${i===st&&!fin?'now':''}">${esc(nm(P(y.p)))}<b>${i<st||(i===st&&hit)?TIER[y.t]:'?'}</b></div>`).join('');if($('wl').dataset.h!==H){$('wl').dataset.h=H;$('wl').innerHTML=H}
+ $('wo').hidden=!fin}
+$('wo').onclick=()=>{hide.add(G.rad?.k);wheel()};$('wd').addEventListener('cancel',e=>e.preventDefault());
 $('lv1').onclick=()=>{G.lv=1;save();draw()};$('lv2').onclick=()=>{G.lv=2;save();draw()};
 $('start').onclick=()=>{clearTimeout(tn);G.on=true;save();draw();scrollTo(0,0)};
 $('edit').onclick=()=>{G.on=false;save();drawPlayers();draw();scrollTo(0,0)};
@@ -286,6 +320,7 @@ $('al').addEventListener('cancel',e=>e.preventDefault());
 $('bets').onclick=e=>{const d=e.target.dataset;if(d.v)ref.child(`bets/${me}/v`).set(+d.v);else if(d.sc)ref.child(`bets/${me}/sc`).set(d.sc)};
 $('strip').onclick=e=>{const d=e.target.dataset;if(d.fa)wrong(d.fa);else if(d.late){const l=G.log.find(l=>l.key===d.late);if(l)closeOpen(l,sips([[draw1(l.by).id]],l.open))}};
 $('db').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=G.log.find(l=>l.key===shown);
+ if(d.rd&&l)return ref.child(`log/${l.key}/rd/${d.rd}`).set(1);
  if(d.pick&&cb)cb(P(d.pick));
  else if(d.up||d.dn){const i=d.up||d.dn;dist.to[i]=(dist.to[i]||0)+(d.up?1:-1);if(l)picker(l)}
  else if('give'in d&&l){const a=sips(Object.entries(dist.to).filter(x=>x[1]).map(([p,s])=>[+p,s]),0);if(l.m)a.unshift({p:me,s:1,k:0});b.disabled=true;await closeOpen(l,a);dist=null;if($('dlg').open)$('dlg').close()}
@@ -298,11 +333,11 @@ function presence(){if(!db||!ref||!online)return;for(const p of G.p)if(p.id!==me
 const setMe=v=>{if(me&&me!==v&&online)ref.child('on/'+me).remove();me=v;try{localStorage.setItem(RAUM+'-ich',JSON.stringify(v))}catch(e){}presence();draw();show()};
 $('names').onclick=e=>{const i=e.target.dataset.me;if(i){setMe(+i)}};$('sw').onclick=()=>{setMe(null);scrollTo(0,0)};
 $('water').onclick=()=>{P(me).h=!P(me).h;save();draw()};
-let arm=0;$('reset').onclick=()=>{const t=x=>$('reset').textContent=x;if(!arm){t('Wirklich alles löschen?');arm=setTimeout(()=>{arm=0;t('Neu starten')},3000);return}clearTimeout(arm);arm=0;t('Neu starten');ref.update({log:null,alarm:null,bets:null,'game/on':false});scrollTo(0,0)};
+let arm=0;$('reset').onclick=()=>{const t=x=>$('reset').textContent=x;if(!arm){t('Wirklich alles löschen?');arm=setTimeout(()=>{arm=0;t('Neu starten')},3000);return}clearTimeout(arm);arm=0;t('Neu starten');ref.update({log:null,alarm:null,bets:null,rad:null,'game/on':false,'game/dr':null});scrollTo(0,0)};
 let lk=null;const wake=async()=>{try{if(!lk||lk.released)lk=await navigator.wakeLock?.request('screen')}catch(e){}};
 addEventListener('click',wake);document.addEventListener('visibilitychange',()=>document.hidden||wake());
 
-function take(v){const g=v?.game,was=G.on;G={...fresh(),...g,p:Object.values(g?.p||fresh().p),bets:v?.bets||{},onl:v?.on||{},al:v?.alarm||null};
+function take(v){const g=v?.game,was=G.on;G={...fresh(),...g,p:Object.values(g?.p||fresh().p),bets:v?.bets||{},onl:v?.on||{},al:v?.alarm||null,rad:v?.rad||null};
  G.log=Object.entries(v?.log||{}).map(([key,l])=>({...l,key,a:Object.values(l.a||{}).filter(Boolean)})).sort((a,b)=>a.t-b.t);
  const keys=new Set(G.log.filter(l=>!l.open).map(l=>l.key));
  if(seen)for(const l of G.log)if(keys.has(l.key)&&!seen.has(l.key)&&!l.x0&&now()-(l.d||l.t)<60000)queue.push(l);
@@ -310,7 +345,7 @@ function take(v){const g=v?.game,was=G.on;G={...fresh(),...g,p:Object.values(g?.
  if(shown&&!G.log.some(l=>l.key===shown))$('dlg').close();
  if(dist&&$('dlg').open&&shown===dist.key&&keys.has(shown)){dist=null;$('dlg').close()}
  if(document.activeElement?.tagName!='INPUT')drawPlayers();
- draw();if(was!==G.on)scrollTo(0,0);alarmTick();show()}
+ draw();if(was!==G.on)scrollTo(0,0);alarmTick();wheel();shotTick();show()}
 const js=u=>new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.onload=r;x.onerror=j;document.head.append(x)});
 async function live(){const V='https://www.gstatic.com/firebasejs/10.12.2/';await js(V+'firebase-app-compat.js');await js(V+'firebase-database-compat.js');
  firebase.initializeApp(FB);db=firebase.database();ref=db.ref('rooms/'+RAUM);
