@@ -5,6 +5,6 @@ Bewertungstool für den Abend: Jeder stimmt am eigenen Handy ab, Vortrag zählt 
 - Einstellungen (Namen, Gastgeber, Gewichtung, Alkoholbonus) stehen oben im Skript von `index.html` unter `CONFIG`.
 - `#probelauf` an der Adresse startet einen Probelauf mit Beispieldaten, ohne etwas zu speichern. `#auswertung` springt darin direkt zur Auswertung.
 
-## Kevin-Trinkspiel
+## Film-Trinkspiel
 
-`kevin/` ist ein eigenes Tool für den Filmabend, mit eigenem Datenbankbereich `rooms/kevin-trinkspiel-2026`. `#test` an der Adresse nutzt einen getrennten Testraum.
+`kevin/` ist das Trinkspiel zum Filmabend, aktuell Ice Age 1, mit eigenem Datenbankbereich `rooms/iceage-trinkspiel-2026`. Die Kevin-Version steckt im Git-Verlauf. `#test` an der Adresse nutzt einen getrennten Testraum.
