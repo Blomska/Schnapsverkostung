@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Kevin-Trinkspiel</title>
+<meta name="claude:search" content="Trinkspiel zum Weihnachtsfilm Kevin allein zu Haus. Man trägt Mitspieler ein, bekommt Team Harry oder Team Marv und tippt beim Gucken Szenen und wiederkehrende Ereignisse an; die Seite sagt, wer wie viele Schlücke trinkt, und zählt mit. Rote Winternacht mit verschneitem Haus, dessen Fenster nach und nach angehen. Film-Trinkspiel, Partyspiel, Home Alone drinking game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#6f0c15">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#a5161f;--deep:#6f0c15;--snow:#fffaf5;--ink:#2a0a0d;--fir:#0f5a43;--glow:#ffd873;--pink:#f9d9d4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--red);color:var(--snow);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Grandstander,"Trebuchet MS",sans-serif;line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:26px}p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:14px;cursor:pointer;font-weight:800;padding:10px 16px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.w{max-width:760px;margin:auto;padding:0 16px}
+.go{background:var(--fir);color:#fff}.quiet{background:transparent;color:inherit;border:2px solid currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:linear-gradient(#6f0c15,#c4323a);position:relative}
+header .w{padding-top:22px}
+h1{font-size:clamp(32px,8.5vw,50px)}
+header p{margin-top:6px;max-width:34em}
+#house{display:block;width:100%;height:auto;max-height:300px;margin-top:4px}
+.win{fill:#4a1a20;transition:fill .6s}.win.on{fill:#ffd873}
+</style>
+<header><div class="w"><h1>Kevin allein zu Haus: das Trinkspiel</h1><p id="status">Mit jeder Szene geht im Haus ein Licht an.</p></div>
+<svg id="house" viewBox="0 0 720 250" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Verschneites Haus bei Nacht">
+<g fill="#fff" opacity=".8" id="flakes"></g>
+<path d="M0 205Q180 165 360 192T720 180V250H0Z" fill="#e9b9b6"/>
+<g fill="#0b4635"><path d="M95 212l-42 0 26-38-16 0 24-36-13 0 21-36 21 36-13 0 24 36-16 0 26 38z"/><path d="M640 214l-46 0 28-42-17 0 26-38-14 0 23-38 23 38-14 0 26 38-17 0 28 42z"/></g>
+<g fill="#fffaf5"><path d="M95 102l-12 21q12 7 24 0zM640 96l-13 22q13 7 26 0z"/></g>
+<rect x="478" y="42" width="30" height="60" fill="#5c1219"/><rect x="473" y="36" width="40" height="10" rx="5" fill="#fffaf5"/>
+<rect x="190" y="112" width="340" height="112" fill="#8c2a2c"/><rect x="190" y="112" width="340" height="12" fill="#5c1219"/>
+<path d="M170 116L215 58H505L550 116Z" fill="#fffaf5"/><path d="M170 116h380l-6-8H176z" fill="#e9b9b6"/>
+<path d="M305 116L360 48 415 116Z" fill="#8c2a2c"/><path d="M293 120L360 36l67 84h-14L360 54l-53 66z" fill="#fffaf5"/>
+<rect x="338" y="166" width="44" height="58" fill="#0f5a43"/><circle cx="360" cy="185" r="9" fill="none" stroke="#e8404a" stroke-width="5"/><circle cx="375" cy="200" r="2.5" fill="#ffd873"/>
+<path d="M328 224h64l8 10H320z" fill="#d49a98"/>
+<g id="wins" stroke="#fffaf5" stroke-width="4"></g>
+<path d="M0 226Q200 206 360 226T720 220V250H0Z" fill="#fffaf5"/>
+</svg></header>
+
+<style>
+#snow{background:var(--snow);color:var(--ink);padding:14px 0 32px}
+#setup>*+*{margin-top:16px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-bottom:2px solid var(--pink)}
+.pl input{width:100%;min-height:46px;border:2px solid #b98a86;border-radius:12px;padding:8px 12px;background:#fff;font-size:17px;font-weight:700}
+.pl .o{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--pink);color:var(--ink);font-size:15px}
+.chip[aria-pressed=true]{background:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#next h2{font-size:clamp(27px,7vw,38px);margin:4px 0 8px}
+#next .who{font-weight:800;color:var(--red);font-size:19px;margin-bottom:14px}
+#next .go{flex:1 1 190px;min-height:60px;font-size:19px}
+.lab{font-weight:700;color:#7a4a47}
+#names button{flex:1 1 140px;min-height:58px;font-size:18px}#you{margin-top:14px;font-size:15px}#you button{min-height:44px;padding:6px 10px;background:none;text-decoration:underline}
+</style>
+<main id="snow"><div class="w">
+<section id="iam" hidden><h2>Wer bist du?</h2><p style="margin:8px 0 14px">Dann zeigt dir dein Handy, wann du dran bist.</p><div id="names" class="row"></div></section>
+<p id="wait" class="lab">Verbinde …</p>
+<section id="setup" hidden>
+<h2>Wer spielt mit?</h2>
+<p>Jeder gehört zu einem der beiden Einbrecher. Tappt der in eine Falle, trinkt sein Team.</p>
+<div id="players"></div>
+<div class="row"><button class="chip" id="add">Mitspieler dazu</button><button class="chip" id="mix">Teams auslosen</button></div>
+<div class="row" role="group" aria-label="Stärke"><button class="chip" id="lv1">Locker</button><button class="chip" id="lv2">Normal</button></div>
+<p class="lab" id="est"></p>
+<button class="go" id="start" style="width:100%;min-height:60px;font-size:19px">Film ab</button>
+</section>
+<section id="next" hidden aria-live="polite">
+<p class="lab" id="nl"></p><h2 id="nt"></h2><p class="who" id="nw"></p>
+<div class="row"><button class="go" id="hit">Ist passiert</button><button class="quiet" id="skip">Überspringen</button></div>
+</section><p id="you" hidden><span id="yt"></span><button id="sw">Ändern</button></p></div></main>
+
+<style>
+#game{padding:28px 0 40px}
+#rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 34px}
+@media(min-width:620px){#rules{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#rules button{background:var(--deep);color:#fff;text-align:left;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;line-height:1.25}
+#rules button:active{background:var(--fir)}
+#rules span{color:var(--glow);font-size:15px}
+.t{margin:14px 0}.t div{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.bar{height:16px;border-radius:8px;background:var(--deep);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--glow);border-radius:8px}
+.t small{font-size:14px}
+summary{font:800 24px Grandstander,sans-serif;cursor:pointer;padding:12px 0;margin-top:20px}
+#all{padding:0;margin:0;list-style:none}
+#all button{width:100%;background:transparent;color:#fff;text-align:left;border-radius:0;border-bottom:1px solid #d0636a;padding:12px 0;display:flex;justify-content:space-between;gap:14px;font-weight:700}
+#all span{color:var(--glow);text-align:right;flex:0 0 38%;font-size:15px}
+#all .x{text-decoration:line-through;opacity:.75}
+#foot{margin-top:26px;font-size:15px}
+</style>
+<section id="game" hidden><div class="w">
+<h2>Immer wenn das passiert</h2><div id="rules"></div>
+<h2>Trinkstand</h2><div id="tally"></div>
+<div class="row"><button class="quiet" id="undo">Letztes zurücknehmen</button><button class="quiet" id="edit">Spieler ändern</button><button class="quiet" id="reset">Neu starten</button></div>
+<details><summary>Alle Szenen</summary><ul id="all"></ul></details>
+<p id="foot">Jeder darf jederzeit aussetzen oder Wasser nehmen. Wer noch fährt, spielt alkoholfrei mit.</p>
+</div></section>
+
+<style>
+dialog{border:0;border-radius:24px;padding:26px 22px;width:min(440px,calc(100vw - 32px));background:var(--snow);color:var(--ink);text-align:center;max-height:88vh;overflow:auto}
+dialog.k{background:var(--glow)}
+dialog::backdrop{background:#3a060bd9}
+#dt{font-size:20px}#db{margin:18px 0}
+.d{margin:12px 0}.d b{font-size:19px}.d .big{font-size:34px;color:var(--red)}
+#db button{width:100%;margin-top:8px;font-size:18px}
+#dlg>button{width:100%;min-height:58px;font-size:19px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h3 id="dt"></h3><div id="db"></div><button class="go" id="ok">Prost</button></dialog>
+
+<script>{
+const $=i=>document.getElementById(i),KEY='kevin-trinkspiel-1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// w: a=alle, H/M=Team, r=Zufall, p=auswählen, v=Zufallsspieler verteilt; n=Schlücke; k=Schnaps
+const S=[
+['Harry steht als Polizist im Flur und keiner beachtet ihn','a',1],
+['Buzz erzählt die Schauergeschichte vom Nachbarn Marley','a',1],
+['Kevins Käsepizza ist weg und die Küche versinkt im Chaos','a',2],
+['Kevin muss zum Schlafen auf den Dachboden','r',2],
+['Der Strom fällt aus und alle verschlafen','a',2],
+['Beim Durchzählen wird das Nachbarskind mitgezählt','v',2],
+['Kevin merkt, dass er ganz allein ist','a',1],
+['Kevin rodelt die Treppe runter','v',2],
+['Im Flugzeug fällt der Mutter ein, wen sie vergessen hat','a',0,1],
+['Kevin macht Licht an und die Einbrecher hauen ab','H',2],
+['Aftershave auf die Wangen und Geschrei','a',2],
+['Das Regal von Buzz kracht zusammen','r',2],
+['Kevin flieht mit der Zahnbürste aus dem Laden','M',2],
+['Kevin versteckt sich in der Krippe','a',1],
+['Die falsche Weihnachtsparty mit Schaufensterpuppen','a',2],
+['Der Pizzabote flüchtet vor dem Gangsterfilm','a',2],
+['Kevin geht einkaufen und die Tüten reißen','r',2],
+['Marv fällt auf Gangsterfilm und Knallfrösche rein','M',2],
+['Die Mutter steigt zur Polka-Band in den Transporter','v',2],
+['Kevin sitzt mit Marley in der Kirche','a',1],
+['Kevin zeichnet den Schlachtplan','a',1],
+['Es schlägt neun, die Einbrecher kommen','a',2],
+['Harry kriegt das Luftgewehr in den Schritt','H',2],
+['Marv kriegt das Luftgewehr an die Stirn','M',2],
+['Marv rutscht die vereiste Kellertreppe runter','M',1],
+['Harry legt sich auf den Eisstufen lang','H',1],
+['Das Bügeleisen landet in Marvs Gesicht','M',2],
+['Harry packt den glühenden Türknauf','H',2],
+['Marv tritt barfuß in den Nagel','M',2],
+['Der Bunsenbrenner grillt Harrys Kopf','H',2],
+['Marv läuft über die Christbaumkugeln','M',2],
+['Harry wird geteert und gefedert','H',2],
+['Beide fliegen über die Spielzeugautos','a',1],
+['Die Farbeimer treffen','a',3],
+['Die Vogelspinne sitzt auf Marvs Gesicht','a',0,1],
+['Marv erwischt Harry mit dem Brecheisen','H',2],
+['Das Seil ist durch, beide knallen an die Hauswand','a',1],
+['Marley rettet Kevin mit der Schneeschaufel','a',0,1],
+['Die Polizei nimmt beide mit','v',3],
+['Die Mutter steht in der Tür','a',1],
+['Marley umarmt seine Familie','a',1],
+['Buzz entdeckt sein Zimmer: letzte Runde, alle anstoßen','a',2]];
+const R=[
+['Jemand ruft oder schreit „Kevin“','r',1],
+['Die Statue in der Einfahrt fällt um','a',1],
+['Kevin kreischt','a',1],
+['Marley taucht auf','r',1],
+['Harrys Goldzahn blitzt','H',1],
+['Marv redet von den „feuchten Banditen“','M',1],
+['Der Heizkessel wird gruselig','r',2],
+['Die Mutter diskutiert am Schalter','r',1],
+['Jemand von euch spricht mit','p',1],
+['Jemand von euch schaut aufs Handy','p',2]];
+const RAUM=location.hash==='#test'?'kevin-trinkspiel-test':'kevin-trinkspiel-2026';
+// Datenbank der Pegeltour, eigener Bereich rooms/<RAUM>
+const FB={apiKey:"AIzaSyA_DB7LjzisLyUFQb-Lx66BwCo_0LVK-y0",authDomain:"kiez-tour.firebaseapp.com",databaseURL:"https://kiez-tour-default-rtdb.europe-west1.firebasedatabase.app",projectId:"kiez-tour",storageBucket:"kiez-tour.firebasestorage.app",messagingSenderId:"82521173978",appId:"1:82521173978:web:a024334b23542ad01e9ae3"};
+const fresh=()=>({p:[['Brauni','H'],['Raphi','H'],['Michi','M'],['Helm','M']].map(([n,t],i)=>({id:i+1,n,t,k:true})),lv:2,on:false});
+let G={...fresh(),log:[]},ref=null,ready=false,online=false,me=null,seen=null,queue=[],shown=null;
+try{me=JSON.parse(localStorage.getItem(RAUM+'-ich'))}catch(e){}
+const setMe=v=>{me=v;try{localStorage.setItem(RAUM+'-ich',JSON.stringify(v))}catch(e){}};
+const nm=p=>p.n.trim()||'Spieler '+(G.p.indexOf(p)+1);
+const am=n=>G.lv==1?Math.ceil(n/2):n;
+const sl=n=>n+(n==1?'\u00a0Schluck':'\u00a0Schlücke');
+const who=([,w,n,k])=>k?'Alle: ein Schnaps':({a:'Alle',H:'Team Harry',M:'Team Marv',r:'Einen trifft’s',p:'Wer’s war',v:'Einer verteilt'})[w]+': '+sl(am(n));
+const save=()=>ref?.child('game').set({p:G.p,lv:G.lv,on:G.on});
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function mix(){const o=G.p.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]);const f=Math.random()<.5?0:1;o.forEach((x,i)=>x[1].t=(i+f)%2?'M':'H')}
+function cur(){const m=Math.max(-1,...G.log.filter(l=>l.s!=null).map(l=>l.s));return m+1}
+
+function drawPlayers(){
+ $('players').innerHTML=G.p.map((p,i)=>`<div class="pl"><input id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Name Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p.n)}"><button class="chip" data-del="${p.id}" ${G.p.length<3?'hidden':''}>Entfernen</button><div class="o"><button class="chip" data-t="H" data-p="${p.id}" aria-pressed="${p.t=='H'}">Harry</button><button class="chip" data-t="M" data-p="${p.id}" aria-pressed="${p.t=='M'}">Marv</button><button class="chip" data-k="${p.id}" aria-pressed="${p.k}">${p.k?'Mit Schnaps':'Ohne Schnaps'}</button></div></div>`).join('')}
+function draw(){
+ $('wait').hidden=ready;const mine=G.p.find(p=>p.id===me),ask=ready&&!mine&&me!==0,go=ready&&!ask;
+ $('iam').hidden=!ask;$('setup').hidden=!go||G.on;$('next').hidden=$('game').hidden=!go||!G.on;$('you').hidden=!go;
+ $('names').innerHTML=G.p.map(p=>`<button class="chip" data-me="${p.id}">${esc(nm(p))}</button>`).join('')+'<button class="chip" data-me="0">Nur zuschauen</button>';
+ $('yt').textContent=mine?`Du bist ${nm(mine)}, Team ${mine.t=='H'?'Harry':'Marv'}.`:'Du schaust nur zu.';
+ $('lv1').setAttribute('aria-pressed',G.lv==1);$('lv2').setAttribute('aria-pressed',G.lv==2);
+ let e=0;for(const[,w,n,k]of S)if(!k)e+=w=='a'?am(n):w=='H'||w=='M'?am(n)/2:am(n)/G.p.length;
+ $('est').textContent=`Allein die Szenen sind rund ${Math.round(e)} Schlücke pro Kopf, dazu höchstens drei Schnäpse im ganzen Film.`;
+ const c=cur(),done=new Map(G.log.filter(l=>l.s!=null).map(l=>[l.s,l]));
+ const lit=G.on?Math.min(10,Math.floor(c/S.length*10)):0;
+ document.querySelectorAll('.win').forEach((x,i)=>x.classList.toggle('on',i<lit));
+ $('status').textContent=G.on?(c<S.length?`Szene ${c+1} von ${S.length}`:'Alle Lichter an. Film vorbei.'):'Mit jeder Szene geht im Haus mehr Licht an.';
+ if(ready&&!online)$('status').textContent='Keine Verbindung, versuche es weiter …';
+ if(!G.on)return;
+ const end=c>=S.length;
+ $('nl').textContent=end?'Geschafft':'Achtet als Nächstes auf';
+ $('nt').textContent=end?'Frohe Weihnachten, ihr Ganoven':S[c][0];
+ $('nw').textContent=end?'Jetzt erst mal ein großes Glas Wasser.':who(S[c]);
+ $('hit').hidden=$('skip').hidden=end;
+ $('rules').innerHTML=R.map((r,i)=>`<button data-r="${i}">${r[0]}<span>${who(r)}</span></button>`).join('');
+ const T=G.p.map(p=>{let s=0,k=0;for(const l of G.log)for(const a of l.a)if(a.p==p.id){s+=a.s;k+=a.k}return{p,s,k}}),mx=Math.max(1,...T.map(t=>t.s));
+ $('tally').innerHTML=T.map(({p,s,k})=>`<div class="t"><div><span>${esc(nm(p))} <small>(${p.t=='H'?'Harry':'Marv'})</small></span><span>${sl(s)}${k?`, ${k} Schnaps`:''}</span></div><div class="bar"><i style="width:${s/mx*100}%"></i></div></div>`).join('');
+ $('undo').disabled=!G.log.length;$('undo').style.opacity=G.log.length?1:.5;
+ $('all').innerHTML=S.map((s,i)=>`<li><button data-s="${i}" ${done.has(i)?'disabled class="x"':''}>${s[0]}<span>${who(s)}</span></button></li>`).join('')}
+
+function dialog(t,html,btn,k){$('dt').textContent=t;$('db').innerHTML=html;$('ok').textContent=btn;$('dlg').className=k?'k':'';if(!$('dlg').open)$('dlg').showModal()}
+let onPick=null;
+function pick(t,sub,cb){onPick=cb;dialog(t,`<p>${sub}</p>`+G.p.map(p=>`<button class="chip" data-pick="${p.id}">${esc(nm(p))}</button>`).join(''),'Abbrechen')}
+function note(t,x){dialog(t,`<p>${x}</p>`,'Alles klar')}
+function show(){if($('dlg').open||!queue.length)return;const l=queue.shift(),e=l.s!=null?S[l.s]:R[l.r];if(!e)return show();shown=l.key;
+ const a=[...l.a].sort((x,y)=>(y.p===me)-(x.p===me)),mine=a.some(x=>x.p===me);
+ dialog(e[0],a.map(x=>{const p=G.p.find(p=>p.id==x.p);return`<div class="d"><b>${x.p===me?'Du':esc(p?nm(p):'Mitspieler')}</b><div class="big">${x.k?'Schnaps!':sl(x.s)}</div></div>`}).join('')+(me&&!mine?'<p class="lab">Du hast Pause.</p>':''),me&&!mine?'Weiter':'Prost',a.some(x=>x.k))}
+function fire(e,ref_){
+ const[t,w,n0,k]=e,n=am(n0);
+ const give=async ps=>{const a=ps.map(p=>k&&p.k?{p:p.id,s:0,k:1}:{p:p.id,s:k?2:n,k:0});
+  onPick=null;$('dlg').close();if(!online)return note('Gerade keine Verbindung','Tippt es gleich noch einmal an.');
+  const l={...ref_,a,t:firebase.database.ServerValue.TIMESTAMP};
+  if(ref_.s!=null){await ref.child('log/s'+ref_.s).transaction(c=>c?undefined:l,null,false)}
+  else{const x=G.log.findLast(x=>x.r===ref_.r);if(w!='p'&&x&&Date.now()+skew-x.t<6000)return note(t,'Das hat gerade schon jemand gemeldet.');await ref.child('log').push(l)}};
+ if(w=='a')give(G.p);
+ else if(w=='r')give([rnd(G.p)]);
+ else if(w=='p')pick(t,'Wer war’s?',p=>give([p]));
+ else if(w=='v'){const b=rnd(G.p);pick(t,`<b>${esc(nm(b))}</b> verteilt ${sl(n)}. An wen?`,p=>give([p]))}
+ else{const x=G.p.filter(p=>p.t==w);give(x.length?x:G.p)}}
+
+let tn=0;$('players').addEventListener('input',e=>{const p=G.p.find(p=>p.id==e.target.dataset.id);if(p){p.n=e.target.value;clearTimeout(tn);tn=setTimeout(save,500)}});
+$('players').addEventListener('click',e=>{const d=e.target.dataset,f=i=>G.p.find(p=>p.id==i);
+ if(d.t)f(d.p).t=d.t;else if(d.k)f(d.k).k=!f(d.k).k;else if(d.del)G.p=G.p.filter(p=>p.id!=d.del);else return;save();drawPlayers();draw()});
+$('add').onclick=()=>{const h=G.p.filter(p=>p.t=='H').length;G.p.push({id:Math.max(0,...G.p.map(p=>p.id),...G.log.flatMap(l=>l.a.map(a=>a.p)))+1,n:'',t:h>G.p.length/2?'M':h<G.p.length/2?'H':rnd(['H','M']),k:true});save();drawPlayers();draw()};
+$('mix').onclick=()=>{mix();save();drawPlayers();draw()};
+$('lv1').onclick=()=>{G.lv=1;save();draw()};$('lv2').onclick=()=>{G.lv=2;save();draw()};
+$('start').onclick=()=>{clearTimeout(tn);G.on=true;save();draw();scrollTo(0,0)};
+$('edit').onclick=()=>{G.on=false;save();drawPlayers();draw();scrollTo(0,0)};
+$('hit').onclick=()=>{const c=cur();if(c<S.length)fire(S[c],{s:c})};
+$('skip').onclick=()=>{const c=cur();ref.child('log/s'+c).transaction(x=>x?undefined:{s:c,t:firebase.database.ServerValue.TIMESTAMP},null,false)};
+$('undo').onclick=()=>{const l=G.log.at(-1);if(l)ref.child('log/'+l.key).remove()};
+$('rules').onclick=e=>{const b=e.target.closest('button');if(b)fire(R[b.dataset.r],{r:+b.dataset.r})};
+$('all').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)fire(S[b.dataset.s],{s:+b.dataset.s})};
+$('db').onclick=e=>{const p=G.p.find(p=>p.id==e.target.dataset.pick);if(p&&onPick)onPick(p)};
+$('ok').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{shown=null;onPick=null;show()});
+$('names').onclick=e=>{const i=e.target.dataset.me;if(i){setMe(+i);draw()}};$('sw').onclick=()=>{setMe(null);draw();scrollTo(0,0)};
+// Bildschirm anlassen
+let lock=null;const wake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch(e){}};
+addEventListener('click',wake);document.addEventListener('visibilitychange',()=>document.hidden||wake());
+let arm=0;$('reset').onclick=()=>{if(!arm){$('reset').textContent='Wirklich alles löschen?';arm=setTimeout(()=>{arm=0;$('reset').textContent='Neu starten'},3000);return}
+ clearTimeout(arm);arm=0;$('reset').textContent='Neu starten';ref.update({log:null,'game/on':false});scrollTo(0,0)};
+
+$('wins').innerHTML=[[212,136],[262,136],[424,136],[474,136],[212,180],[262,180],[424,180],[474,180],[343,84],[343,130]].map(([x,y])=>`<g><rect class="win" x="${x}" y="${y}" width="34" height="28"/><path d="M${x+17} ${y}v28" stroke-width="2"/></g>`).join('');
+$('flakes').innerHTML=Array.from({length:46},(_,i)=>`<circle cx="${i*157%720}" cy="${i*61%190}" r="${1.2+i%3*.8}"/>`).join('');
+let skew=0;
+const js=u=>new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.onload=r;x.onerror=j;document.head.append(x)});
+function take(v){
+ const g=v?.game,was=G.on;G={...fresh(),...g,p:Object.values(g?.p||fresh().p)};
+ G.log=Object.entries(v?.log||{}).map(([key,l])=>({...l,key,a:Object.values(l.a||{})})).sort((a,b)=>a.t-b.t);
+ const keys=new Set(G.log.map(l=>l.key));
+ if(seen)for(const l of G.log)if(!seen.has(l.key)&&l.a.length&&Date.now()+skew-l.t<60000)queue.push(l);
+ queue=queue.filter(l=>keys.has(l.key));seen=keys;ready=true;
+ if(shown&&!keys.has(shown))$('dlg').close();
+ if(!$('players').contains(document.activeElement)||document.activeElement.tagName!='INPUT')drawPlayers();
+ draw();if(was!==G.on)scrollTo(0,0);show()}
+async function live(){const V='https://www.gstatic.com/firebasejs/10.12.2/';await js(V+'firebase-app-compat.js');await js(V+'firebase-database-compat.js');
+ firebase.initializeApp(FB);const db=firebase.database();ref=db.ref('rooms/'+RAUM);
+ db.ref('.info/serverTimeOffset').on('value',x=>skew=x.val()||0);
+ db.ref('.info/connected').on('value',x=>{online=!!x.val();if(ready)draw()});
+ ref.on('value',x=>take(x.val()),e=>{$('wait').textContent='Das Spiel ließ sich nicht laden. Sag Kai Bescheid.'})}
+drawPlayers();draw();
+setTimeout(()=>{if(!ready)$('wait').textContent='Das dauert länger als sonst. Prüf kurz dein Netz, die Seite verbindet sich von selbst.'},10000);
+live().catch(()=>$('wait').textContent='Keine Verbindung. Prüf dein Netz und lade die Seite neu.');
+}</script></body></html>
