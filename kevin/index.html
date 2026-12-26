@@ -182,7 +182,7 @@ const pair=()=>G.log.findLast(l=>l.pair)?.pair;
 const title=l=>l.s!=null?S[l.s]?.[0]:l.r!=null?R[l.r]?.[0]:l.al?'Scrat-Alarm':l.f?'Fehlalarm':'Eiszeit-Automat';
 const mult=(l,p)=>l.z?.[p]??1;
 function tally(){return G.p.map(p=>{let s=0,k=0;for(const l of G.log)for(const a of l.a)if(a.p==p.id){s+=a.s*mult(l,p.id);k+=a.k||0}return{p,s,k}})}
-function draw1(ex){const L=G.p.filter(p=>p.id!==ex).flatMap(p=>p.x?[p,p]:[p]);return rnd(L.length?L:G.p)}
+function draw1(ex){const L=G.p.filter(p=>p.id!==ex).flatMap(p=>p.x?[p,p,p,p,p]:[p]);return rnd(L.length?L:G.p)}
 // Wer trinkt? Rudel-Partner trinken einen Schluck mit.
 function sips(ps,n){const a=ps.map(([p,s])=>({p,s:s??n,k:0})),q=pair();if(q)for(const x of [...a]){const i=q.indexOf(x.p);if(i>=0&&!a.some(y=>y.p===q[1-i])&&P(q[1-i]))a.push({p:q[1-i],s:1,k:0,m:1})}return a}
 function solve(w,n0,k,by){
@@ -201,7 +201,7 @@ function solve(w,n0,k,by){
   return{a,x:`Am meisten getrunken: ${top.map(i=>nm(P(i))).join(' und ')} mit ${mx==1?'einem Schluck':mx+' Schlücken'}. Scrat-Alarme: ${n}. ${a.length?'Falsch oder gar nicht getippt:':'Keiner lag daneben.'}`}}
  const x=G.p.filter(p=>p.t==w);return{a:sips((x.length?x:[draw1(by)]).map(one),n)}}
 
-function drawPlayers(){$('players').innerHTML=G.p.map((p,i)=>`<div class="pl"><input id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Name Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p.n)}"><button class="chip" data-del="${p.id}" ${G.p.length<3?'hidden':''}>Entfernen</button><p class="lab" style="grid-column:1/-1">${G.dr?tier(p):'Tier kommt gleich vom Rad'}</p><div class="o"><button class="chip" data-f="k" data-p="${p.id}" aria-pressed="${p.k}">${p.k?'Mit Schnaps':'Ohne Schnaps'}</button><button class="chip" data-f="x" data-p="${p.id}" aria-pressed="${!!p.x}">Zufall ${p.x?'doppelt':'normal'}</button></div></div>`).join('')}
+function drawPlayers(){$('players').innerHTML=G.p.map((p,i)=>`<div class="pl"><input id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Name Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p.n)}"><button class="chip" data-del="${p.id}" ${G.p.length<3?'hidden':''}>Entfernen</button><p class="lab" style="grid-column:1/-1">${G.dr?tier(p):'Tier kommt gleich vom Rad'}</p><div class="o"><button class="chip" data-f="k" data-p="${p.id}" aria-pressed="${p.k}">${p.k?'Mit Schnaps':'Ohne Schnaps'}</button><button class="chip" data-f="x" data-p="${p.id}" aria-pressed="${!!p.x}">Zufall ${p.x?'fünffach':'normal'}</button></div></div>`).join('')}
 function draw(){
  $('wait').hidden=ready;const mine=P(me),ask=ready&&!mine&&me!==0,go=ready&&!ask,c=cur(),end=c>=S.length;
  $('iam').hidden=!ask;$('setup').hidden=!go||G.on;$('next').hidden=$('game').hidden=!go||!G.on;$('dock').hidden=!go||!G.on||!mine||end;$('you').hidden=!go;
@@ -229,7 +229,7 @@ function draw(){
  $('rules').innerHTML=R.map((r,i)=>`<button data-r="${i}">${esc(r[0])}<span>${who(r)}</span></button>`).join('');
  const m=G.log.findLast(l=>l.m&&l.by===me),cd=m?Math.ceil((m.t+240000-now())/60000):0;$('slot').disabled=!mine||cd>0||end;$('slot').textContent=cd>0?`Wieder in ${cd} Min.`:'Schluck setzen und drehen';
  const T=tally(),mx=Math.max(1,...T.map(t=>t.s));
- $('tally').innerHTML=T.map(({p,s,k})=>`<div class="t"><div><span>${esc(nm(p))} <small>(${tier(p)}${p.h?', Wasser':''}${p.x?', Zufall doppelt':''})</small></span><span>${sl(s)}${k?`, ${k} Schnaps`:''}</span></div><div class="bar"><i style="width:${s/mx*100}%"></i></div></div>`).join('');
+ $('tally').innerHTML=T.map(({p,s,k})=>`<div class="t"><div><span>${esc(nm(p))} <small>(${tier(p)}${p.h?', Wasser':''}${p.x?', Zufall fünffach':''})</small></span><span>${sl(s)}${k?`, ${k} Schnaps`:''}</span></div><div class="bar"><i style="width:${s/mx*100}%"></i></div></div>`).join('');
  $('undo').disabled=!G.log.length;
  const done=new Set(G.log.filter(l=>l.s!=null).map(l=>l.s));
  $('all').innerHTML=S.map((s,i)=>`<li><button data-s="${i}" ${done.has(i)?'disabled':''}>${esc(s[0])}<span>${done.has(i)?'Erledigt':who(s)}</span></button></li>`).join('')}
