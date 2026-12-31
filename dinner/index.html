@@ -96,6 +96,14 @@ function sort(i){const u=G.log.filter(l=>l.sn).map(l=>l.sn),R=K.length-i,last=u.
 // Ton nur auf dem Tisch-Handy, sonst reden alle durcheinander
 let ac=null;
 function gong(f){if(!snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();for(const[q,v]of[[f,.5],[f*2.01,.22],[f*2.9,.1]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=q;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.3);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.4)}}catch(e){}}
+// Radgeräusche: nur auf dem Handy, das gedreht hat
+let spinner=false,ang=0,rang=-1;
+function blip(f,at,d,v,type){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+function audio(){try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();return true}catch(e){return false}}
+// Ein Tick pro Feld, gleiche Bremskurve wie die Drehung (cubic-bezier .12,.7,.12,1)
+function ticks(from,to,sec){if(!spinner||!audio())return;const b=(a,c,u)=>3*a*u*(1-u)**2+3*c*u*u*(1-u)+u**3,n=(to-from)/45;let k=1;
+ for(let i=1;i<=1500&&k<=n;i++){const u=i/1500;while(k<=n&&b(.7,1,u)>=k/n){blip(1500,b(.12,.12,u)*sec,.035,.28,'square');k++}}}
+function tada(end){if(!spinner||!audio())return;(end?[523,659,784,1047,1319]:[659,880,1319]).forEach((f,i,a)=>blip(f,i*.11,i===a.length-1?.9:.22,.3,'triangle'))}
 function say(t){if(!snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function flash(b,p,ms){$('fb').textContent=b;$('fp').textContent=p||'';$('flash').classList.add('show');clearTimeout(ft);if(ms)ft=setTimeout(()=>$('flash').classList.remove('show'),ms)}
 function event(l){const h=hash(l.key),j=G.p.some(isR)&&h%3===0?JR[h%JR.length]:'';
@@ -133,7 +141,7 @@ $('add').onclick=()=>{const c=t=>G.p.filter(p=>p.t===t).length;G.p.push({id:Math
 $('start').onclick=()=>{clearTimeout(tn);snd=true;gong(440);say('Zu Tisch, bitte!');G.on=true;save();draw();scrollTo(0,0)};
 $('edit').onclick=()=>{G.on=false;save();drawPlayers();draw();scrollTo(0,0)};
 let arm=0;$('reset').onclick=()=>{const t=x=>$('reset').textContent=x;if(!arm){t('Wirklich alles löschen?');arm=setTimeout(()=>{arm=0;t('Neu starten')},3000);return}clearTimeout(arm);arm=0;t('Neu starten');ref.update({log:null,rad:null,'game/on':false,'game/dr':null});scrollTo(0,0)};
-$('mix').onclick=()=>{if(!online)return flash('Keine Verbindung','Versucht es gleich noch einmal.',2500);clearTimeout(tn);const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+$('mix').onclick=()=>{if(!online)return flash('Keine Verbindung','Versucht es gleich noch einmal.',2500);clearTimeout(tn);spinner=true;audio();const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  let L=[];while(L.length<G.p.length)L.push(...sh([...TO]));for(const p of G.p)p.t=L.shift();G.dr=true;
  ref.update({game:{p:G.p,on:false,dr:true,sn:G.sn||''},rad:{t:TS(),k:ref.push().key,o:sh(G.p).map(p=>({p:p.id,t:p.t}))}})};
 // Glücksrad: läuft auf allen offenen Handys gleich
@@ -142,13 +150,14 @@ const FA={T:'#7d2b2b',V:'#24485f',P:'#8a4b2a',W:'#3b5a3f'},TO='TVPW';
 $('rot').innerHTML=[...TO+TO].map((t,i)=>`<g class="sg" data-w="${t}" transform="rotate(${i*45} 200 200)"><path d="M200 200L127 24A190 190 0 0 1 273 24Z" fill="${FA[t]}" stroke="#fff" stroke-width="4"/><g transform="translate(200 105)">${IC[t]}</g><text x="200" y="54" text-anchor="middle" fill="#fff" font-size="${TIER[t].length>8?15:TIER[t].length>7&&t=='P'?18:22}" font-family="Limelight,sans-serif">${TIER[t]}</text></g>`).join('');
 let wi=0,wk=null,ws=-1;
 function wheel(){const W=G.rad,o=W&&Object.values(W.o||{}),D=o?.length>5?3200:5000;if(!W||hide.has(W.k)||G.on||now()-W.t>o.length*D+90000){clearInterval(wi);wi=0;if($('wd').open)$('wd').close();return}
- if(wk!==W.k){wk=W.k;ws=-1}if(!wi)wi=setInterval(wheel,150);if(!$('wd').open)$('wd').showModal();
+ if(wk!==W.k){wk=W.k;ws=-1;rang=-1}if(!wi)wi=setInterval(wheel,150);if(!$('wd').open)$('wd').showModal();
  const el=Math.max(0,now()-W.t),st=Math.min(o.length-1,Math.floor(el/D)),fin=el>=o.length*D-D*.28,hit=fin||el-st*D>D*.72,x=o[st];
- if(st!==ws){ws=st;const j=TO.indexOf(x.t),q=hash(W.k+st);$('rot').style.transitionDuration=D*.68+'ms';$('rot').style.transform=`rotate(${1440*(st+1)-j*45-(q%2)*180+(q%29-14)}deg)`}
+ if(st!==ws){ws=st;const j=TO.indexOf(x.t),q=hash(W.k+st);$('rot').style.transitionDuration=D*.68+'ms';const A=1440*(st+1)-j*45-(q%2)*180+(q%29-14);$('rot').style.transform=`rotate(${A}deg)`;ticks(st?ang:0,A,D*.68/1000);ang=A}
+ const S=fin&&el>=o.length*D?99:hit?st:-1;if(S>=0&&S!==rang){rang=S;tada(S===99)}
  const T=fin&&el>=o.length*D?'Alle Gäste sind da!':hit?`${nm(P(x.p))} ist ${TIER[x.t]}!`:`${nm(P(x.p))} ist dran …`;if($('wt').textContent!==T)$('wt').textContent=T;
  const H=o.map((y,i)=>`<div class="${i===st&&!fin?'now':''}">${esc(nm(P(y.p)))}<b>${i<st||(i===st&&hit)?TIER[y.t]:'?'}</b></div>`).join('');if($('wl').dataset.h!==H){$('wl').dataset.h=H;$('wl').innerHTML=H}
  $('wo').hidden=!fin}
-$('wo').onclick=()=>{hide.add(G.rad?.k);wheel();$('card').scrollIntoView()};$('wd').addEventListener('cancel',e=>e.preventDefault());
+$('wo').onclick=()=>{spinner=false;hide.add(G.rad?.k);wheel();$('card').scrollIntoView()};$('wd').addEventListener('cancel',e=>e.preventDefault());
 let lk=null;const wake=async()=>{try{if(!lk||lk.released)lk=await navigator.wakeLock?.request('screen')}catch(e){}};
 addEventListener('click',wake);document.addEventListener('visibilitychange',()=>document.hidden||wake());
 
