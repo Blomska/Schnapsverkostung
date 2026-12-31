@@ -144,7 +144,7 @@ const ent=o=>Object.entries(o||{}).filter(([,v])=>v!=null);
 const P=i=>G.p.find(p=>p.id==i),nm=p=>p?(p.n.trim()||'Spieler '+(G.p.indexOf(p)+1)):'Jemand',isR=p=>!!p&&/ra(ph|ff)/i.test(p.n);
 const tier=p=>TIER[p.t];
 const am=n=>G.lv==1?Math.ceil(n/2):n,sl=n=>n+(n==1?'\u00a0Schluck':'\u00a0Schlücke');
-const who=([,w,n,k])=>w=='q'?'Jeder trinkt, wenn James seinen Gast spielt':w=='t'?'Alle: ein Schluck Sekt':k?'Alle: ein Schnaps':w=='g'?'Entdecker dreht am Automaten':w=='b'?'Zwei werden Tischpartner':w=='w'?'Alle: ein Glas Wasser':w=='z'?'Falsch gewettet heißt trinken':({d:'Entdecker verteilt',o:'Alle außer dem Entdecker',a:'Alle',r:'Zufall, Entdecker ist sicher',p:'Wer’s war'}[w]||TIER[w])+': '+sl(am(n));
+const who=([,w,n,k])=>w=='q'?'Jeder trinkt, wenn James seinen Gast spielt':w=='t'?'Alle: ein halbes Glas Sekt':k?'Alle: ein Schnaps':w=='g'?'Entdecker dreht am Automaten':w=='b'?'Zwei werden Tischpartner':w=='w'?'Alle: ein Glas Wasser':w=='z'?'Falsch gewettet heißt trinken':({d:'Entdecker verteilt',o:'Alle außer dem Entdecker',a:'Alle',r:'Zufall, Entdecker ist sicher',p:'Wer’s war'}[w]||TIER[w])+': '+sl(am(n));
 const save=()=>ref?.child('game').set({p:G.p,lv:G.lv,on:G.on,dr:G.dr||null,sn:G.sn||null});
 const cur=()=>Math.max(-1,...G.log.filter(l=>l.s!=null).map(l=>l.s))+1;
 const pair=()=>G.log.findLast(l=>l.pair)?.pair;
@@ -184,7 +184,7 @@ function draw(){
  $('lv1').setAttribute('aria-pressed',G.lv==1);$('lv2').setAttribute('aria-pressed',G.lv==2);
  $('start').hidden=!G.dr;$('mix').textContent=G.dr?'Rad noch einmal drehen':'Rad drehen: Wer ist welcher Gast?';$('mix').className=G.dr?'quiet':'go';
  let e=0;const N=G.p.length;for(const[,w,n,k]of S)if(!k&&n)e+=w=='a'||w=='q'?am(n):w=='o'?am(n)*(N-1)/N:am(n)/N;
- $('est').textContent=`Die Szenen bringen im Schnitt rund ${Math.round(e)} Schlücke pro Kopf und drei Schnäpse. Dazu kommt ein Schluck Sekt pro Stolperer, das sind elf. Alarm, Automat und Zocken kommen obendrauf.`;
+ $('est').textContent=`Die Szenen bringen im Schnitt rund ${Math.round(e)} Schlücke pro Kopf und drei Schnäpse. Dazu kommt ein halbes Glas Sekt pro Stolperer, bei elf also fünfeinhalb Gläser. Alarm, Automat und Zocken kommen obendrauf.`;
  const f=G.on?Math.min(1,c/S.length):0;document.querySelectorAll('.wine').forEach((x,i)=>x.setAttribute('y',8+34*Math.min(1,Math.max(0,f*4.4-i))));
  $('status').textContent=ready&&!online?'Keine Verbindung, versuche es weiter …':G.on?end?'Same procedure as every year.':`Szene ${c+1} von ${S.length}. Stolperer: ${tig()} von 11.`:'Vier Gäste, vier Gänge, ein Tiger.';
  if(!G.on)return;
@@ -203,7 +203,7 @@ function draw(){
  $('rules').innerHTML=R.map((r,i)=>!i||(/Raphi/.test(r[0])&&!G.p.some(isR))?'':`<button data-r="${i}">${esc(r[0])}<span>${who(r)}</span></button>`).join('');
  const m=G.log.findLast(l=>l.m&&l.by===me),cd=m?Math.ceil((m.t+240000-now())/60000):0;$('slot').disabled=!mine||cd>0||end;$('slot').textContent=cd>0?`Wieder in ${cd} Min.`:'Schluck setzen und drehen';
  const T=tally(),mx=Math.max(1,...T.map(t=>t.s));
- $('tally').innerHTML=T.map(({p,s,k,q})=>`<div class="t"><div><span>${esc(nm(p))} <small>(${tier(p)}${p.h?', Wasser':''}${p.x?', Zufall fünffach':''})</small></span><span>${sl(s)}${q?`, ${q} Sekt`:''}${k?`, ${k} Schnaps`:''}</span></div><div class="bar"><i style="width:${s/mx*100}%"></i></div></div>`).join('');
+ $('tally').innerHTML=T.map(({p,s,k,q})=>`<div class="t"><div><span>${esc(nm(p))} <small>(${tier(p)}${p.h?', Wasser':''}${p.x?', Zufall fünffach':''})</small></span><span>${sl(s)}${q?`, ${String(q/2).replace('.',',')} Glas Sekt`:''}${k?`, ${k} Schnaps`:''}</span></div><div class="bar"><i style="width:${s/mx*100}%"></i></div></div>`).join('');
  $('undo').disabled=!G.log.length;
  const done=new Set(G.log.filter(l=>l.s!=null).map(l=>l.s));
  $('all').innerHTML=S.map((s,i)=>`<li><button data-s="${i}" ${done.has(i)?'disabled':''}>${esc(s[0])}<span>${done.has(i)?'Erledigt':who(s)}</span></button></li>`).join('')}
@@ -212,7 +212,7 @@ function dialog(t,html,btn,k){$('dt').textContent=t;$('db').innerHTML=html;$('ok
 const note=(t,x)=>dialog(t,`<p>${x}</p>`,'Alles klar');
 const hash=k=>[...k].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 function joke(l,a){const h=hash(l.key);if(a.some(x=>isR(P(x.p))))return JR[h%JR.length];if(a.length<3&&a.some(x=>P(x.p)?.x&&/michi/i.test(P(x.p).n)))return JM[h%JM.length]}
-function lines(l){if(l.a.length&&l.a.every(x=>x.q))return`<div class="d"><b>Alle</b><div class="big">${P(me)?.h?'Ein Schluck Wasser':'Ein Schluck Sekt'}</div><p>Stolperer Nummer ${tig()}</p></div>`;
+function lines(l){if(l.a.length&&l.a.every(x=>x.q))return`<div class="d"><b>Alle</b><div class="big">${P(me)?.h?'Ein halbes Glas Wasser':'Ein halbes Glas Sekt'}</div><p>Stolperer Nummer ${tig()}</p></div>`;
  const mx=l.a.find(x=>x.p===me),rest=l.a.filter(x=>x!==mx);if(l.a.length>4){const g={};for(const x of rest)(g[x.s*mult(l,x.p)]??=[]).push(nm(P(x.p)));return(mx?lines({...l,a:[mx]}):'')+Object.entries(g).map(([n,v])=>`<div><b>${+n?sl(+n):'Nichts'}:</b> ${esc(v.join(', '))}</div>`).join('')}
  return[...l.a].sort((x,y)=>(y.p===me)-(x.p===me)).map(x=>{const p=P(x.p),n=x.s*mult(l,x.p);return`<div class="d"><b>${x.p===me?'Du':esc(nm(p))}${x.m?' als Tischpartner':''}</b><div class="big">${x.k?(p?.h?'Wasser-Kurzer':'Schnaps!'):n?sl(n)+(p?.h?' Wasser':''):'Nichts!'}</div></div>`}).join('')}
 // Schnaps: erst wenn alle bereit sind, zählt es auf jedem Handy gemeinsam runter
