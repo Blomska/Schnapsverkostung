@@ -66,7 +66,7 @@ dialog.k{background:var(--sun)}dialog::backdrop{background:#0f0c0be0}
 #wd{background:linear-gradient(#4a3b31,#1d1917);color:#fff;padding:20px 16px}#wd h3{font-size:30px;min-height:33px}
 #wheel{position:relative;width:min(300px,74vw);margin:14px auto}#wheel>svg{display:block;width:100%}#rot{transform-origin:200px 200px;transition:transform 3.4s cubic-bezier(.12,.7,.12,1)}
 #pin{position:absolute;left:50%;top:-10px;margin-left:-17px;width:34px;height:42px;background:var(--lava);clip-path:polygon(0 0,100% 0,50% 100%);z-index:1}
-.gone{opacity:.28}#wl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}#wl div{background:#ffffff1f;border-radius:14px;padding:9px;line-height:1.2}#wl b{display:block;font:400 21px Limelight,sans-serif;color:var(--sun)}#wl .now{outline:3px solid var(--lava)}
+.gone{opacity:.28}#wl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}#wl div{background:#ffffff1f;border-radius:14px;padding:9px;line-height:1.2}#wl b{display:block;font:400 17px Limelight,sans-serif;color:var(--sun)}#wl .now{outline:3px solid var(--lava)}
 #wd button{width:100%;min-height:56px;font-size:19px}.cnt{font-size:92px!important}
 </style></head><body>
 <header id="hd"><div class="w"><h1>Dinner for One: das Trinkspiel</h1><p id="status">Vier Gäste, vier Gänge, ein Tiger.</p></div>
@@ -175,7 +175,7 @@ function solve(w,n0,k,by){
   return{a,x:`Am meisten getrunken: ${top.map(i=>nm(P(i))).join(' und ')} mit ${mx==1?'einem Schluck':mx+' Schlücken'}. Gemeldete Tiger-Stolperer: ${n}. ${a.length?'Falsch oder gar nicht getippt:':'Keiner lag daneben.'}`}}
  const x=G.p.filter(p=>p.t==w);return{a:sips((x.length?x:[draw1(by)]).map(one),n)}}
 
-function drawPlayers(){$('players').innerHTML=G.p.map((p,i)=>`<div class="pl"><input id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Name Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p.n)}"><button class="chip" data-del="${p.id}" ${G.p.length<3?'hidden':''}>Entfernen</button><p class="lab" style="grid-column:1/-1">${G.dr?tier(p):'Gast kommt gleich vom Rad'}</p><div class="o"><button class="chip" data-f="k" data-p="${p.id}" aria-pressed="${p.k}">${p.k?'Mit Schnaps':'Ohne Schnaps'}</button><button class="chip" data-f="x" data-p="${p.id}" aria-pressed="${!!p.x}">Zufall ${p.x?'fünffach':'normal'}</button></div></div>`).join('')}
+function drawPlayers(){$('players').innerHTML=G.p.map((p,i)=>`<div class="pl"><input id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Name Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p.n)}"><button class="chip" data-del="${p.id}" ${G.p.length<3?'hidden':''}>Entfernen</button>${G.dr?`<p class="lab" style="grid-column:1/-1">${tier(p)}</p>`:''}<div class="o"><button class="chip" data-f="k" data-p="${p.id}" aria-pressed="${p.k}">${p.k?'Mit Schnaps':'Ohne Schnaps'}</button><button class="chip" data-f="x" data-p="${p.id}" aria-pressed="${!!p.x}">Zufall ${p.x?'fünffach':'normal'}</button></div></div>`).join('')}
 function draw(){
  $('wait').hidden=ready;const mine=P(me),ask=ready&&!mine&&me!==0,go=ready&&!ask,c=cur(),end=c>=S.length;
  $('iam').hidden=!ask;$('setup').hidden=!go||G.on;$('next').hidden=$('game').hidden=!go||!G.on;$('dock').hidden=!go||!G.on||!mine||end;$('you').hidden=!go;
@@ -275,7 +275,7 @@ $('mix').onclick=()=>{if(!online)return note('Gerade keine Verbindung','Versucht
 // Glücksrad: läuft auf allen Handys gleich
 const IC={T:'<path d="M-15-22h30q2 28-15 32-17-4-15-32zM0 10v14M-12 25h24" fill="#fff" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',V:'<path d="M0-24v44M-14-10h28M-22 4q4 20 22 20t22-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cy="-26" r="6" fill="none" stroke="#fff" stroke-width="5"/>',P:'<path d="M-15-26h30v32h-30zM-26 8h52v9h-52z" fill="#fff"/><path d="M-15 0h30" stroke="#8a4b2a" stroke-width="6"/>',W:'<path d="M-4 0l-24-15v30zM4 0l24-15v30z" fill="#fff"/><circle r="8" fill="#fff"/>'};
 const FA={T:'#7d2b2b',V:'#24485f',P:'#8a4b2a',W:'#3b5a3f'},TO='TVPW';
-$('rot').innerHTML=[...TO+TO].map((t,i)=>`<g class="sg" data-w="${t}" transform="rotate(${i*45} 200 200)"><path d="M200 200L127 24A190 190 0 0 1 273 24Z" fill="${FA[t]}" stroke="#fff" stroke-width="4"/><g transform="translate(200 105)">${IC[t]}</g><text x="200" y="54" text-anchor="middle" fill="#fff" font-size="${TIER[t].length>8?16:23}" font-family="Limelight,sans-serif">${TIER[t]}</text></g>`).join('');
+$('rot').innerHTML=[...TO+TO].map((t,i)=>`<g class="sg" data-w="${t}" transform="rotate(${i*45} 200 200)"><path d="M200 200L127 24A190 190 0 0 1 273 24Z" fill="${FA[t]}" stroke="#fff" stroke-width="4"/><g transform="translate(200 105)">${IC[t]}</g><text x="200" y="54" text-anchor="middle" fill="#fff" font-size="${TIER[t].length>8?15:TIER[t].length>7&&t=='P'?18:22}" font-family="Limelight,sans-serif">${TIER[t]}</text></g>`).join('');
 let wi=0,wk=null,ws=-1;
 function wheel(){const W=G.rad,o=W&&Object.values(W.o||{}),D=o?.length>5?3200:5000;if(!W||hide.has(W.k)||G.on||now()-W.t>o.length*D+90000){clearInterval(wi);wi=0;if($('wd').open)$('wd').close();return}
  if(wk!==W.k){wk=W.k;ws=-1}if(!wi)wi=setInterval(wheel,150);if(!$('wd').open)$('wd').showModal();
