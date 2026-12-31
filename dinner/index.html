@@ -54,7 +54,7 @@ dialog{border:0;border-radius:26px;width:min(440px,calc(100vw - 32px));text-alig
 <div class="rule"><b>James fällt über den Tiger</b><span>Halbes Glas Sekt</span></div>
 <div class="rule"><b>„Same procedure as every year“</b><span>Ein Schluck Bier</span></div>
 <div class="rule"><b>„Skål!“ Alle rufen mit</b><span>Ein Schluck Bier</span></div>
-<h2 style="margin:26px 0 6px">Siebenmal Schnaps</h2><p>Immer wenn einer dieser Momente kommt, gibt es für alle einen halbvollen Schnaps. Das Handy sagt euch, welchen.</p><ol id="ml"></ol>
+<h2 style="margin:26px 0 6px">Siebenmal Schnaps</h2><p>Immer wenn einer dieser Momente kommt, gibt es für alle einen halbvollen Schnaps. Das Handy sagt euch, welchen. Fällt etwas zusammen, trinkt ihr erst Sekt oder Bier und dann den Schnaps.</p><ol id="ml"></ol>
 <h2 style="margin:26px 0 6px">Aufstehen!</h2><p style="margin-bottom:12px">Spielt James deinen Gast, stehst du auf und prostest mit. Getrunken wird trotzdem nur gemeinsam.</p><div id="cast"></div>
 <p style="margin:18px 0"><b>Ein Handy reicht.</b> Es liegt auf dem Tisch, einer tippt und es sagt an. Alle anderen können ihres weglegen. Verpasst? Trinkt einfach trotzdem.</p>
 <button class="go full" id="start">Dinner starten</button></div>
@@ -74,7 +74,7 @@ dialog{border:0;border-radius:26px;width:min(440px,calc(100vw - 32px));text-alig
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rnd=a=>a[Math.floor(Math.random()*a.length)];
 const TIER={T:'Sir Toby',V:'von Schneider',P:'Pommeroy',W:'Winterbottom'};
 // Die Schnäpse in der Reihenfolge des Sketches
-const K=[['Miss Sophie kommt die Treppe runter','Miss Sophie ist da!'],['James bringt die Suppe','Die Suppe ist da!'],['James bringt den Fisch','Der Fisch ist da!'],['James bringt das Huhn, und es fliegt','Das Huhn fliegt!'],['James bringt das Obst','Das Obst ist da!'],['James trinkt aus der Blumenvase','Blumenvase!'],['Schluss: Beide gehen die Treppe hoch','Und ab nach oben!']];
+const K=[['Miss Sophie kommt die Treppe runter','Miss Sophie ist da!'],['James bringt die Suppe','Die Suppe ist da!'],['James bringt den Fisch','Der Fisch ist da!'],['James bringt das Huhn','Das Huhn ist da!'],['Beim Abräumen fliegt das Huhn vom Teller','Das Huhn fliegt!'],['James trinkt aus der Blumenvase','Blumenvase!'],['Schluss: Beide gehen die Treppe hoch','Und ab nach oben!']];
 const JR=['Für Raphi ist das kein Schluck, das ist ein Vollbad.','Raphi trinkt im Stehen. Sieht man nur nicht.','Raphis Glas steht auf dem Tisch. Räuberleiter, bitte.','Fingerhut für alle anderen, Maßkrug für Raphi.','James ist über den Tiger gestolpert. Über Raphi wäre er auch.','Raphi passt unter dem Tigerfell durch. Mit Hut.','Bitte kurz den Kindersitz drehen, Raphi sieht nichts.','Raphi ist nicht klein, er ist nur weiter weg.','Raphi, aufstehen zum Trinken! Ach so, er steht schon.','Miss Sophie hat fünf Stühle. Raphi bekommt den Hocker.'];
 const RAUM=location.hash==='#test'?'dinner-trinkspiel-test':'dinner-trinkspiel-2026';
 // Datenbank der Pegeltour, eigener Bereich rooms/<RAUM>
@@ -94,7 +94,8 @@ function sort(i){const u=G.log.filter(l=>l.sn).map(l=>l.sn),R=K.length-i,last=u.
  const ok=left.filter(x=>x.n!==last),W=ok.length?ok:left;if(!W.length)return L.length?rnd(L).n:null;
  let z=Math.random()*W.reduce((a,x)=>a+x.c,0);for(const x of W)if((z-=x.c)<0)return x.n;return W[0].n}
 // Ton nur auf dem Tisch-Handy, sonst reden alle durcheinander
-let ac=null;
+let ac=null;try{snd=localStorage.getItem(RAUM+'-ton')==='1'}catch(e){}
+const ton=v=>{snd=v;try{localStorage.setItem(RAUM+'-ton',v?'1':'0')}catch(e){}};
 function gong(f){if(!snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();for(const[q,v]of[[f,.5],[f*2.01,.22],[f*2.9,.1]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=q;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.3);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.4)}}catch(e){}}
 // Radgeräusche: nur auf dem Handy, das gedreht hat
 let spinner=false,ang=0,rang=-1;
@@ -118,27 +119,28 @@ function draw(){
  $('mix').textContent=G.dr?'Rad noch einmal drehen':'Rad drehen: Wer ist welcher Gast?';$('mix').className='full '+(G.dr?'quiet':'go');$('card').hidden=!G.dr;
  $('cast').innerHTML=Object.entries(TIER).map(([t,n])=>`<div><b>${n}</b>${esc(G.p.filter(p=>p.t===t).map(nm).join(' und '))||'Alle zusammen'}</div>`).join('');
  const t=N('t'),k=G.log.filter(l=>l.e==='k'),open=k.find(l=>!l.go),nx=k.length;
- $('status').textContent=ready&&!online?'Keine Verbindung, versuche es weiter …':G.on?nx>=K.length&&!open?'Same procedure as every year.':`Stolperer ${t} von 11`:'Alle trinken immer zusammen.';
+ $('status').textContent=ready&&!online&&!G.on?'Keine Verbindung, versuche es weiter …':G.on?nx>=K.length&&!open?'Same procedure as every year.':`Stolperer ${t} von 11`:'Alle trinken immer zusammen.';
  const f=G.on?(nx/K.length+Math.min(t,11)/11)/2:0;document.querySelectorAll('.wine').forEach((x,i)=>x.setAttribute('y',8+34*Math.min(1,Math.max(0,f*4-i))));
- $('shot').innerHTML=open?`<h3>${K[open.i][0]}</h3><div class="big">${esc(open.sn||'Schnaps')}!</div><p>Halb voll einschenken. Haben alle?</p><button class="go full" data-go="${open.key}">Alle anstoßen</button>`
+ $('shot').innerHTML=open?`<h3>${K[open.i][0]}</h3><div class="big">${esc(open.sn||'Schnaps')}!</div><p>Halb voll einschenken. Haben alle?</p><button class="go full" data-go="${open.key}">Alle anstoßen</button><button class="quiet" data-x="${open.key}" style="width:100%">Diesen auslassen</button>`
   :nx<K.length?`<p class="lab">Schnaps ${nx+1} von ${K.length}, sobald es passiert</p><button class="go full" data-k="${nx}">${K[nx][0]}</button>${nx<K.length-1?`<button class="quiet" data-k="${nx+1}" style="width:100%">Schon weiter: ${K[nx+1][0]}</button>`:''}`
   :'<h3>Das Dinner ist überstanden</h3><p>Jetzt für jeden ein großes Glas Wasser. Frohes neues Jahr!</p>';
  $('cnt').innerHTML=`<div><b>${String(t/2).replace('.',',')}</b>${t===2?'Glas':'Gläser'} Sekt</div><div><b>${N('p')+N('s')}</b>${N('p')+N('s')===1?'Schluck':'Schlücke'} Bier</div><div><b>${k.filter(l=>l.go&&!l.x).length}</b>halbe Schnäpse</div>`;
  $('snd').textContent=snd?'Ansage ist an':'Ansage auf diesem Handy an';$('snd').setAttribute('aria-pressed',snd);$('undo').disabled=!G.log.length}
 
-function tap(e,cd){if(!online)return flash('Keine Verbindung','Trinkt trotzdem, tippen geht gleich wieder.',2500);const x=G.log.findLast(l=>l.e===e);if(x&&now()-x.t<cd)return;ref.child('log').push({e,t:TS()})}
+function tap(e,cd){const x=G.log.findLast(l=>l.e===e);if(x&&now()-x.t<cd)return;ref.child('log').push({e,t:TS()})}
 $('tiger').onclick=()=>tap('t',3000);$('same').onclick=()=>tap('p',6000);$('skal').onclick=()=>tap('s',6000);
-$('shot').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(!online)return flash('Keine Verbindung','Gleich noch einmal tippen.',2500);
- if(d.go)ref.child(`log/${d.go}`).transaction(c=>c&&!c.go?{...c,go:TS()}:undefined,null,false);
+$('shot').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.x)return ref.child(`log/${d.x}`).update({x:1,go:TS()});
+ if(d.go)ref.child(`log/${d.go}`).transaction(c=>c&&!c.go?{...c,go:TS()}:undefined);
  else{const i=+d.k,u={};for(let j=G.log.filter(l=>l.e==='k').length;j<i;j++)u['k'+j]={e:'k',i:j,x:1,go:1,t:TS()}; // übersprungen
-  if(Object.keys(u).length)ref.child('log').update(u);ref.child('log/k'+i).transaction(c=>c?undefined:{e:'k',i,sn:sort(i),t:TS()},null,false)}};
+  if(Object.keys(u).length)ref.child('log').update(u);ref.child('log/k'+i).transaction(c=>c?undefined:{e:'k',i,sn:sort(i),t:TS()})}};
 $('undo').onclick=()=>{const l=G.log.at(-1);if(l)ref.child('log/'+l.key).remove()};
-$('snd').onclick=()=>{snd=!snd;gong(440);say('Ansage ist an.');draw()};
+$('snd').onclick=()=>{ton(!snd);gong(440);say('Ansage ist an.');draw()};
 $('players').addEventListener('input',e=>{const p=P(e.target.dataset.id);if(p){p.n=e.target.value;clearTimeout(tn);tn=setTimeout(save,500)}});
 $('players').addEventListener('click',e=>{const d=e.target.dataset.del;if(d){G.p=G.p.filter(p=>p.id!=d);save();drawPlayers();draw()}});
 $('sn').oninput=e=>{G.sn=e.target.value;clearTimeout(tn);tn=setTimeout(save,500)};
 $('add').onclick=()=>{const c=t=>G.p.filter(p=>p.t===t).length;G.p.push({id:Math.max(...G.p.map(p=>p.id))+1,n:'',t:Object.keys(TIER).sort((a,b)=>c(a)-c(b))[0]});save();drawPlayers();draw();$('players').querySelector('.pl:last-child input').focus()};
-$('start').onclick=()=>{clearTimeout(tn);snd=true;gong(440);say('Zu Tisch, bitte!');G.on=true;save();draw();scrollTo(0,0)};
+$('start').onclick=()=>{clearTimeout(tn);ton(true);gong(440);say('Zu Tisch, bitte!');G.on=true;save();draw();scrollTo(0,0)};
 $('edit').onclick=()=>{G.on=false;save();drawPlayers();draw();scrollTo(0,0)};
 let arm=0;$('reset').onclick=()=>{const t=x=>$('reset').textContent=x;if(!arm){t('Wirklich alles löschen?');arm=setTimeout(()=>{arm=0;t('Neu starten')},3000);return}clearTimeout(arm);arm=0;t('Neu starten');ref.update({log:null,rad:null,'game/on':false,'game/dr':null});scrollTo(0,0)};
 $('mix').onclick=()=>{if(!online)return flash('Keine Verbindung','Versucht es gleich noch einmal.',2500);clearTimeout(tn);spinner=true;audio();const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -165,6 +167,7 @@ function take(v){const g=v?.game,was=G.on;G={...fresh(),...g,p:Object.values(g?.
  G.log=Object.entries(v?.log||{}).map(([key,l])=>({...l,key})).sort((a,b)=>a.t-b.t);
  const id=l=>l.key+l.e;
  if(seen){for(const l of G.log){if(!seen.has(id(l))&&!l.x&&now()-l.t<15000)event(l);if(l.e==='k'&&l.go&&!l.x&&!counted.has(l.key)&&now()-l.go<15000){counted.add(l.key);count()}}}
+ if(!seen)for(const l of G.log)if(l.go)counted.add(l.key); // beim Laden nichts Altes ansagen
  for(const k of counted)if(!G.log.some(l=>l.key===k&&l.go))counted.delete(k);
  seen=new Set(G.log.map(id));ready=true;
  if(document.activeElement?.tagName!='INPUT')drawPlayers();draw();if(was!==G.on)scrollTo(0,0);wheel()}
