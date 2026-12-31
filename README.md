@@ -8,3 +8,5 @@ Bewertungstool für den Abend: Jeder stimmt am eigenen Handy ab, Vortrag zählt 
 ## Film-Trinkspiel
 
 `kevin/` ist das Trinkspiel zum Filmabend, aktuell Ice Age 1, mit eigenem Datenbankbereich `rooms/iceage-trinkspiel-2026`. Die Kevin-Version steckt im Git-Verlauf. `#test` an der Adresse nutzt einen getrennten Testraum.
+
+`dinner/` ist die Silvester-Version zu Dinner for One, gleicher Aufbau, Datenbankbereich `rooms/dinner-trinkspiel-2026`.
