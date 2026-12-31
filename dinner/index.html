@@ -103,7 +103,7 @@ const JR=['Für Raphi ist das kein Schluck, das ist ein Vollbad.','Raphi trinkt 
 const RAUM=location.hash==='#test'?'dinner-trinkspiel-test':'dinner-trinkspiel-2026';
 // Datenbank der Pegeltour, eigener Bereich rooms/<RAUM>
 const FB={apiKey:"AIzaSyA_DB7LjzisLyUFQb-Lx66BwCo_0LVK-y0",authDomain:"kiez-tour.firebaseapp.com",databaseURL:"https://kiez-tour-default-rtdb.europe-west1.firebasedatabase.app",projectId:"kiez-tour",storageBucket:"kiez-tour.firebasestorage.app",messagingSenderId:"82521173978",appId:"1:82521173978:web:a024334b23542ad01e9ae3"};
-const fresh=()=>({p:[['Brauni','T'],['Raphi','V'],['Michi','P'],['Helm','W'],['Lucci','T'],['Mathis','V'],['Moritz','P']].map(([n,t],i)=>({id:i+1,n,t})),on:false,dr:null,sn:'Eierlikör 2x, Hubi 5x'});
+const fresh=()=>({p:[['Brauni','T'],['Raphi','V'],['Michi','P'],['Helm','W'],['Lucci','T'],['Mathis','V'],['Moritz','P']].map(([n,t],i)=>({id:i+1,n,t})),on:false,dr:null,sn:'Hubi 3x, Eierlikör 2x, Nusslikör 2x'});
 const quer=matchMedia('(orientation:landscape) and (min-width:900px) and (min-height:540px)');
 let G={...fresh(),log:[],rad:null},ref=null,ready=false,online=false,seen=null,skew=0,tn=0,ft=0,ct=0,snd=false,hide=new Set(),counted=new Set();
 const now=()=>Date.now()+skew,TS=()=>firebase.database.ServerValue.TIMESTAMP;
