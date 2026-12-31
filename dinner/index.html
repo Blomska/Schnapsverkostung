@@ -103,7 +103,7 @@ const JR=['Für Raphi ist das kein Schluck, das ist ein Vollbad.','Raphi trinkt 
 const RAUM=location.hash==='#test'?'dinner-trinkspiel-test':'dinner-trinkspiel-2026';
 // Datenbank der Pegeltour, eigener Bereich rooms/<RAUM>
 const FB={apiKey:"AIzaSyA_DB7LjzisLyUFQb-Lx66BwCo_0LVK-y0",authDomain:"kiez-tour.firebaseapp.com",databaseURL:"https://kiez-tour-default-rtdb.europe-west1.firebasedatabase.app",projectId:"kiez-tour",storageBucket:"kiez-tour.firebasestorage.app",messagingSenderId:"82521173978",appId:"1:82521173978:web:a024334b23542ad01e9ae3"};
-const fresh=()=>({p:[['Brauni','T'],['Raphi','V'],['Michi','P'],['Helm','W'],['Lucci','T'],['Mathis','V'],['Moritz','P']].map(([n,t],i)=>({id:i+1,n,t})),on:false,dr:null,sn:'Eierlikör 2x, Nusslikör 2x, Hubi 1x, Asbach 1x, Himbeergeist 1x'});
+const fresh=()=>({p:[['Brauni','T'],['Raphi','V'],['Michi','P'],['Helm','W'],['Lucci','T'],['Mathis','V'],['Moritz','P']].map(([n,t],i)=>({id:i+1,n,t})),on:false,dr:null,sn:'Eierlikör 2x, Hubi 5x'});
 const quer=matchMedia('(orientation:landscape) and (min-width:900px) and (min-height:540px)');
 let G={...fresh(),log:[],rad:null},ref=null,ready=false,online=false,seen=null,skew=0,tn=0,ft=0,ct=0,snd=false,hide=new Set(),counted=new Set();
 const now=()=>Date.now()+skew,TS=()=>firebase.database.ServerValue.TIMESTAMP;
@@ -115,8 +115,9 @@ function sort(i){const u=G.log.filter(l=>l.sn).map(l=>l.sn),R=K.length-i,last=u.
  const L=(G.sn||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*(?:(\d+)\s*[x×]?|(\*))$/i);return m&&m[1]?{n:m[1],c:m[3]?1:+m[2]}:{n:x,c:null}});
  const left=L.filter(x=>x.c!==null).map(x=>({n:x.n,c:x.c-u.filter(n=>n===x.n).length})).filter(x=>x.c>0),sum=left.reduce((a,x)=>a+x.c,0),free=L.filter(x=>x.c===null).map(x=>x.n);
  if(free.length&&sum<R){const c=(R-sum)/free.length;for(const n of free)left.push({n,c})}
- const must=left.find(x=>x.n!==last&&x.c*2>R);if(must)return must.n;
- const ok=left.filter(x=>x.n!==last),W=ok.length?ok:left;if(!W.length)return L.length?rnd(L).n:null;
+ const viel=left.find(x=>x.c*2>R+1); // eine Sorte überwiegt: frei losen, nur die seltenen nicht doppelt hintereinander
+ const must=!viel&&left.find(x=>x.n!==last&&x.c*2>R);if(must)return must.n;
+ const ok=left.filter(x=>x.n!==last||x===viel),W=ok.length?ok:left;if(!W.length)return L.length?rnd(L).n:null;
  let z=Math.random()*W.reduce((a,x)=>a+x.c,0);for(const x of W)if((z-=x.c)<0)return x.n;return W[0].n}
 // Ton nur auf dem Tisch-Handy, sonst reden alle durcheinander
 let ac=null;try{snd=localStorage.getItem(RAUM+'-ton')==='1'}catch(e){}
