@@ -41,6 +41,30 @@ dialog{border:0;border-radius:26px;width:min(440px,calc(100vw - 32px));text-alig
 #pin{position:absolute;left:50%;top:-10px;margin-left:-17px;width:34px;height:42px;background:var(--lava);clip-path:polygon(0 0,100% 0,50% 100%);z-index:1}
 .gone{opacity:.28}#wl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}#wl div{background:#ffffff1f;border-radius:14px;padding:9px;line-height:1.2}#wl b{display:block;font:400 17px Limelight,sans-serif;color:var(--sun)}#wl .now{outline:3px solid var(--lava)}
 #wd button{width:100%;min-height:56px;font-size:19px}
+/* Tablet quer */
+#ice{background:linear-gradient(to top,#2a211c 11.25%,transparent 0)}
+@media (orientation:landscape) and (min-width:900px) and (min-height:540px){
+.w{max-width:1500px;padding:0 28px}
+header .w{position:absolute;inset:0 0 auto;z-index:1}#ice{height:clamp(160px,26vh,260px);max-height:none;margin:0;padding-right:28px}
+h1{max-width:9em;font-size:clamp(38px,4.6vw,62px)}header p{font-size:19px}
+#setup{max-width:760px;margin:auto}#setup:has(#card:not([hidden])){max-width:none;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:16px 44px;align-content:start}
+#setup:has(#card:not([hidden]))>*{margin:0;grid-column:1}#setup>#card:not([hidden]){grid-column:2;grid-row:1/span 9}
+#ml{columns:2;column-gap:34px}#ml li{break-inside:avoid}.rule{padding:11px 0}#players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}#start{position:sticky;bottom:14px;box-shadow:0 0 0 14px var(--ice)}
+body.live{height:100dvh;overflow:hidden;display:grid;grid-template-rows:31% minmax(0,1fr)}
+.live header{min-height:0}.live #ice{height:100%;max-height:none!important;margin:0!important;padding:12px 0 0}.live header .w{padding-top:22px}.live header p{font-size:clamp(34px,4vw,56px);max-width:5.2em}
+.live main{padding:18px 0;min-height:0}.live main .w,.live #game{height:100%}
+.live #game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto;gap:16px}
+.live #game>*{margin:0!important}.live #game>h2{display:none}
+#tiger{height:100%;min-height:0;font-size:clamp(64px,8.6vw,132px)}#tiger span{font-size:clamp(20px,2.2vw,32px);margin-top:16px}
+.duo{grid-template-columns:minmax(0,1fr)}.duo button{min-height:0;font-size:clamp(26px,2.9vw,42px)}.duo span{font-size:clamp(18px,1.7vw,24px)}
+#shot{display:flex;flex-direction:column;justify-content:center;overflow:hidden}#shot .lab{font-size:19px}#shot h3{font-size:clamp(23px,2.3vw,34px)}#shot .big{font-size:clamp(36px,4vw,60px)}#shot p{font-size:18px}#shot .go{flex:0 1 150px;font-size:clamp(22px,2.2vw,32px)}#shot .quiet{font-size:17px;min-height:52px}
+.live #game .row{grid-column:1/3;flex-wrap:nowrap;gap:8px}.live #game .row button{min-height:50px;flex:1 1 auto;padding:6px 8px;font-size:15px;line-height:1.15}.live #game>.lab{align-self:center;text-align:right}
+.live #cnt{position:absolute;z-index:2;top:26px;right:28px;width:29vw;color:#fff;gap:8px}.live #cnt b{font-size:clamp(40px,4.6vw,66px);color:var(--sun)}.live #cnt div{font-size:16px}
+#flash .big{font-size:clamp(90px,15vw,210px)}#flash p{font-size:34px;max-width:none}
+#wd{width:min(1040px,94vw);padding:24px 28px}#wd[open]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 34px;align-items:center;grid-template-rows:auto auto auto;align-content:center}
+#wheel{grid-column:1;grid-row:1/4;width:min(66vh,44vw);margin:12px 0}#wd h3,#wl,#wo{grid-column:2}#wd h3{font-size:clamp(28px,3.2vw,42px);min-height:2.2em;display:grid;place-content:center}#wl div{padding:11px}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:540px) and (max-height:680px){body.live{grid-template-rows:24% minmax(0,1fr)}.live main{padding:12px 0}.live #game{gap:12px}#shot{padding:12px}#shot>*+*{margin-top:7px}#shot h3{font-size:20px}#shot .big{font-size:32px}#shot p,#shot .lab{font-size:15px}#shot .go{flex:0 0 auto;min-height:74px;font-size:21px;line-height:1.2}#shot .quiet{min-height:44px;padding:6px;font-size:15px}.live #cnt{top:16px}.live #cnt b{font-size:36px}.live #cnt div{font-size:14px}.live header .w{padding-top:14px}.live header p{font-size:34px}}
 </style></head><body>
 <header id="hd"><div class="w"><h1>Dinner for One: das Trinkspiel</h1><p id="status">Alle trinken immer zusammen.</p></div>
 <svg id="ice" viewBox="0 0 720 320" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Gedeckte Tafel mit vier leeren Stühlen, Kerzenleuchter und Tigerfell. Die Gläser leeren sich im Lauf des Abends"><path d="M116 214v-96q0-30 34-30t34 30v96z" fill="#2a211c"/><path d="M127 200v-78q0-22 23-22t23 22v78z" fill="#7d2b2b"/><path d="M226 214v-96q0-30 34-30t34 30v96z" fill="#2a211c"/><path d="M237 200v-78q0-22 23-22t23 22v78z" fill="#7d2b2b"/><path d="M426 214v-96q0-30 34-30t34 30v96z" fill="#2a211c"/><path d="M437 200v-78q0-22 23-22t23 22v78z" fill="#7d2b2b"/><path d="M536 214v-96q0-30 34-30t34 30v96z" fill="#2a211c"/><path d="M547 200v-78q0-22 23-22t23 22v78z" fill="#7d2b2b"/><circle cx="360" cy="92" r="92" fill="#f5d583" opacity=".13"/><g stroke="#d9b45b" stroke-width="7" fill="none" stroke-linecap="round"><path d="M360 212v-88M310 122q0 34 50 34t50-34M336 214h48"/></g><g fill="#fffaf0"><rect x="303" y="88" width="14" height="34"/><rect x="353" y="78" width="14" height="46"/><rect x="403" y="88" width="14" height="34"/></g><g fill="#f28c28"><path d="M310 58q14 18 0 30-14-12 0-30zM360 48q14 18 0 30-14-12 0-30zM410 58q14 18 0 30-14-12 0-30z"/></g><g transform="translate(150 150)"><clipPath id="gc0"><rect class="wine" x="-20" y="8" width="40" height="34"/></clipPath><path d="M-18 0q0 40 18 42 18-2 18-42z" fill="#fffaf0" opacity=".45"/><path d="M-17 6q2 32 17 34 15-2 17-34z" fill="#f2b632" clip-path="url(#gc0)"/><path d="M0 42v22M-13 65h26" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M-18 0q0 40 18 42 18-2 18-42z" fill="none" stroke="#fffaf0" stroke-width="3"/></g><g transform="translate(260 150)"><clipPath id="gc1"><rect class="wine" x="-20" y="8" width="40" height="34"/></clipPath><path d="M-18 0q0 40 18 42 18-2 18-42z" fill="#fffaf0" opacity=".45"/><path d="M-17 6q2 32 17 34 15-2 17-34z" fill="#f2b632" clip-path="url(#gc1)"/><path d="M0 42v22M-13 65h26" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M-18 0q0 40 18 42 18-2 18-42z" fill="none" stroke="#fffaf0" stroke-width="3"/></g><g transform="translate(460 150)"><clipPath id="gc2"><rect class="wine" x="-20" y="8" width="40" height="34"/></clipPath><path d="M-18 0q0 40 18 42 18-2 18-42z" fill="#fffaf0" opacity=".45"/><path d="M-17 6q2 32 17 34 15-2 17-34z" fill="#f2b632" clip-path="url(#gc2)"/><path d="M0 42v22M-13 65h26" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M-18 0q0 40 18 42 18-2 18-42z" fill="none" stroke="#fffaf0" stroke-width="3"/></g><g transform="translate(570 150)"><clipPath id="gc3"><rect class="wine" x="-20" y="8" width="40" height="34"/></clipPath><path d="M-18 0q0 40 18 42 18-2 18-42z" fill="#fffaf0" opacity=".45"/><path d="M-17 6q2 32 17 34 15-2 17-34z" fill="#f2b632" clip-path="url(#gc3)"/><path d="M0 42v22M-13 65h26" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M-18 0q0 40 18 42 18-2 18-42z" fill="none" stroke="#fffaf0" stroke-width="3"/></g><path d="M60 214h600l22 50q-22 12-44 0t-44 0-44 0-44 0-44 0-44 0-44 0-44 0-44 0-44 0-44 0-44 0-44 0-44 0z" fill="#fffaf0"/><path d="M60 214h600l6 13H54z" fill="#e2d6bf"/><path d="M0 284h720v36H0z" fill="#2a211c"/><path d="M196 300q40-26 60-12 90-16 190 0 26-14 60 10-30 20-62 12-90 14-186 0-34 10-62-10z" fill="#e2852a"/><path d="M290 286l10 22M330 283l6 27M372 283l-4 28M412 285l-8 24" stroke="#1d1917" stroke-width="8" stroke-linecap="round"/><g><circle cx="497" cy="276" r="9" fill="#e2852a"/><circle cx="541" cy="276" r="9" fill="#e2852a"/><ellipse cx="519" cy="294" rx="32" ry="25" fill="#f29a3a"/><ellipse cx="519" cy="305" rx="18" ry="11" fill="#fffaf0"/><path d="M513 298h12l-6 7z" fill="#1d1917"/><path d="M503 288l9 4M535 288l-9 4M519 272v9M509 273l2 7M529 273l-2 7" stroke="#1d1917" stroke-width="4" stroke-linecap="round"/></g></svg></header>
@@ -54,9 +78,9 @@ dialog{border:0;border-radius:26px;width:min(440px,calc(100vw - 32px));text-alig
 <div class="rule"><b>James fällt über den Tiger</b><span>Halbes Glas Sekt</span></div>
 <div class="rule"><b>„Same procedure as every year“</b><span>Ein Schluck Bier</span></div>
 <div class="rule"><b>„Skål!“ Alle rufen mit</b><span>Ein Schluck Bier</span></div>
-<h2 style="margin:26px 0 6px">Siebenmal Schnaps</h2><p>Immer wenn einer dieser Momente kommt, gibt es für alle einen halbvollen Schnaps. Das Handy sagt euch, welchen. Fällt etwas zusammen, trinkt ihr erst Sekt oder Bier und dann den Schnaps.</p><ol id="ml"></ol>
+<h2 style="margin:26px 0 6px">Siebenmal Schnaps</h2><p>Immer wenn einer dieser Momente kommt, gibt es für alle einen halbvollen Schnaps. Die Ansage sagt euch, welchen. Fällt etwas zusammen, trinkt ihr erst Sekt oder Bier und dann den Schnaps.</p><ol id="ml"></ol>
 <h2 style="margin:26px 0 6px">Aufstehen!</h2><p style="margin-bottom:12px">Spielt James deinen Gast, stehst du auf und prostest mit. Getrunken wird trotzdem nur gemeinsam.</p><div id="cast"></div>
-<p style="margin:18px 0"><b>Ein Handy reicht.</b> Es liegt auf dem Tisch, einer tippt und es sagt an. Alle anderen können ihres weglegen. Verpasst? Trinkt einfach trotzdem.</p>
+<p style="margin:18px 0"><b>Ein Gerät reicht.</b> Tablet oder Handy liegt auf dem Tisch, einer tippt und es sagt an. Alle Handys können weg. Verpasst? Trinkt einfach trotzdem.</p>
 <button class="go full" id="start">Dinner starten</button></div>
 </section>
 <section id="game" hidden>
@@ -64,7 +88,7 @@ dialog{border:0;border-radius:26px;width:min(440px,calc(100vw - 32px));text-alig
 <div class="duo"><button id="same">Same procedure<span>Ein Schluck</span></button><button id="skal">Skål!<span>Ein Schluck</span></button></div>
 <div id="shot" aria-live="polite"></div>
 <h2>Jeder hatte bisher</h2><div id="cnt"></div>
-<div class="row"><button class="quiet" id="snd" aria-pressed="false"></button><button class="quiet" id="undo">Letztes zurück</button><button class="quiet" id="edit">Regeln und Runde</button><button class="quiet" id="reset">Neu starten</button></div>
+<div class="row"><button class="quiet" id="snd" aria-pressed="false"></button><button class="quiet" id="fs">Vollbild</button><button class="quiet" id="undo">Letztes zurück</button><button class="quiet" id="edit">Regeln und Runde</button><button class="quiet" id="reset">Neu starten</button></div>
 <p class="lab">Wer aussetzt oder noch fährt, stößt mit Wasser an.</p>
 </section></div></main>
 <div id="flash" role="status"><div class="big" id="fb"></div><p id="fp"></p></div>
@@ -80,6 +104,7 @@ const RAUM=location.hash==='#test'?'dinner-trinkspiel-test':'dinner-trinkspiel-2
 // Datenbank der Pegeltour, eigener Bereich rooms/<RAUM>
 const FB={apiKey:"AIzaSyA_DB7LjzisLyUFQb-Lx66BwCo_0LVK-y0",authDomain:"kiez-tour.firebaseapp.com",databaseURL:"https://kiez-tour-default-rtdb.europe-west1.firebasedatabase.app",projectId:"kiez-tour",storageBucket:"kiez-tour.firebasestorage.app",messagingSenderId:"82521173978",appId:"1:82521173978:web:a024334b23542ad01e9ae3"};
 const fresh=()=>({p:[['Brauni','T'],['Raphi','V'],['Michi','P'],['Helm','W'],['Lucci','T'],['Mathis','V'],['Moritz','P']].map(([n,t],i)=>({id:i+1,n,t})),on:false,dr:null,sn:'Eierlikör 2x, Nusslikör 2x, Hubi 1x, Asbach 1x, Himbeergeist 1x'});
+const quer=matchMedia('(orientation:landscape) and (min-width:900px) and (min-height:540px)');
 let G={...fresh(),log:[],rad:null},ref=null,ready=false,online=false,seen=null,skew=0,tn=0,ft=0,ct=0,snd=false,hide=new Set(),counted=new Set();
 const now=()=>Date.now()+skew,TS=()=>firebase.database.ServerValue.TIMESTAMP;
 const P=i=>G.p.find(p=>p.id==i),nm=p=>p?(p.n.trim()||'Spieler '+(G.p.indexOf(p)+1)):'Jemand',isR=p=>!!p&&/ra(ph|ff)/i.test(p.n);
@@ -115,7 +140,7 @@ function count(){let c=3;clearInterval(ct);const f=()=>{if(c>0){gong(300+(3-c)*6
 
 function drawPlayers(){$('players').innerHTML=G.p.map((p,i)=>`<div class="pl"><input id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Name Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p.n)}"><button class="chip" data-del="${p.id}" aria-label="${esc(nm(p))} entfernen" ${G.p.length<3?'disabled':''}>×</button></div>`).join('');$('sn').value=G.sn||''}
 function draw(){
- $('wait').hidden=ready;$('setup').hidden=!ready||G.on;$('game').hidden=!ready||!G.on;$('hd').classList.toggle('play',G.on);
+ $('wait').hidden=ready;$('setup').hidden=!ready||G.on;$('game').hidden=!ready||!G.on;$('hd').classList.toggle('play',G.on);document.body.classList.toggle('live',ready&&!!G.on);$('ice').setAttribute('preserveAspectRatio',(!G.on&&quer.matches?'xMax':'xMid')+'YMax meet');
  $('mix').textContent=G.dr?'Rad noch einmal drehen':'Rad drehen: Wer ist welcher Gast?';$('mix').className='full '+(G.dr?'quiet':'go');$('card').hidden=!G.dr;
  $('cast').innerHTML=Object.entries(TIER).map(([t,n])=>`<div><b>${n}</b>${esc(G.p.filter(p=>p.t===t).map(nm).join(' und '))||'Alle zusammen'}</div>`).join('');
  const t=N('t'),k=G.log.filter(l=>l.e==='k'),open=k.find(l=>!l.go),nx=k.length;
@@ -125,7 +150,7 @@ function draw(){
   :nx<K.length?`<p class="lab">Schnaps ${nx+1} von ${K.length}, sobald es passiert</p><button class="go full" data-k="${nx}">${K[nx][0]}</button>${nx<K.length-1?`<button class="quiet" data-k="${nx+1}" style="width:100%">Schon weiter: ${K[nx+1][0]}</button>`:''}`
   :'<h3>Das Dinner ist überstanden</h3><p>Jetzt für jeden ein großes Glas Wasser. Frohes neues Jahr!</p>';
  $('cnt').innerHTML=`<div><b>${String(t/2).replace('.',',')}</b>${t===2?'Glas':'Gläser'} Sekt</div><div><b>${N('p')+N('s')}</b>${N('p')+N('s')===1?'Schluck':'Schlücke'} Bier</div><div><b>${k.filter(l=>l.go&&!l.x).length}</b>halbe Schnäpse</div>`;
- $('snd').textContent=snd?'Ansage ist an':'Ansage auf diesem Handy an';$('snd').setAttribute('aria-pressed',snd);$('undo').disabled=!G.log.length}
+ $('snd').textContent=snd?'Ansage ist an':'Ansage einschalten';$('snd').setAttribute('aria-pressed',snd);$('undo').disabled=!G.log.length}
 
 function tap(e,cd){const x=G.log.findLast(l=>l.e===e);if(x&&now()-x.t<cd)return;ref.child('log').push({e,t:TS()})}
 $('tiger').onclick=()=>tap('t',3000);$('same').onclick=()=>tap('p',6000);$('skal').onclick=()=>tap('s',6000);
@@ -140,8 +165,13 @@ $('players').addEventListener('input',e=>{const p=P(e.target.dataset.id);if(p){p
 $('players').addEventListener('click',e=>{const d=e.target.dataset.del;if(d){G.p=G.p.filter(p=>p.id!=d);save();drawPlayers();draw()}});
 $('sn').oninput=e=>{G.sn=e.target.value;clearTimeout(tn);tn=setTimeout(save,500)};
 $('add').onclick=()=>{const c=t=>G.p.filter(p=>p.t===t).length;G.p.push({id:Math.max(...G.p.map(p=>p.id))+1,n:'',t:Object.keys(TIER).sort((a,b)=>c(a)-c(b))[0]});save();drawPlayers();draw();$('players').querySelector('.pl:last-child input').focus()};
-$('start').onclick=()=>{clearTimeout(tn);ton(true);gong(440);say('Zu Tisch, bitte!');G.on=true;save();draw();scrollTo(0,0)};
+$('start').onclick=()=>{clearTimeout(tn);ton(true);gong(440);say('Zu Tisch, bitte!');G.on=true;save();draw();scrollTo(0,0);if(quer.matches)voll()};
 $('edit').onclick=()=>{G.on=false;save();drawPlayers();draw();scrollTo(0,0)};
+// Vollbild: beim Start auf dem Tablet von selbst, sonst per Knopf
+const voll=()=>document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{});
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():voll();
+document.addEventListener('fullscreenchange',()=>$('fs').textContent=document.fullscreenElement?'Vollbild beenden':'Vollbild');
+quer.addEventListener('change',()=>draw());
 let arm=0;$('reset').onclick=()=>{const t=x=>$('reset').textContent=x;if(!arm){t('Wirklich alles löschen?');arm=setTimeout(()=>{arm=0;t('Neu starten')},3000);return}clearTimeout(arm);arm=0;t('Neu starten');ref.update({log:null,rad:null,'game/on':false,'game/dr':null});scrollTo(0,0)};
 $('mix').onclick=()=>{if(!online)return flash('Keine Verbindung','Versucht es gleich noch einmal.',2500);clearTimeout(tn);spinner=true;audio();const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  let L=[];while(L.length<G.p.length)L.push(...sh([...TO]));for(const p of G.p)p.t=L.shift();G.dr=true;
@@ -171,6 +201,7 @@ function take(v){const g=v?.game,was=G.on;G={...fresh(),...g,p:Object.values(g?.
  for(const k of counted)if(!G.log.some(l=>l.key===k&&l.go))counted.delete(k);
  seen=new Set(G.log.map(id));ready=true;
  if(document.activeElement?.tagName!='INPUT')drawPlayers();draw();if(was!==G.on)scrollTo(0,0);wheel()}
+$('fs').hidden=!document.documentElement.requestFullscreen;
 const js=u=>new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.onload=r;x.onerror=j;document.head.append(x)});
 async function live(){const V='https://www.gstatic.com/firebasejs/10.12.2/';await js(V+'firebase-app-compat.js');await js(V+'firebase-database-compat.js');
  firebase.initializeApp(FB);const db=firebase.database();ref=db.ref('rooms/'+RAUM);
