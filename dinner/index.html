@@ -27,7 +27,7 @@ main{padding:20px 0 36px}section>*+*{margin-top:16px}
 input{width:100%;min-height:46px;border:2px solid #a08c6e;border-radius:12px;padding:8px 12px;background:#fff;font-size:17px;font-weight:700}
 .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:2px solid var(--frost)}
 .rule b{font-size:18px;line-height:1.25}.rule span{font-weight:800;color:#9a4300;text-align:right;max-width:8.5em}
-#cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cast div{background:var(--deep);color:#fff;border-radius:14px;padding:12px}#cast b{display:block;font:400 17px Limelight,sans-serif;color:var(--sun)}
+#ml{margin:10px 0 0;padding-left:26px;font-weight:700;font-size:17px}#ml li{padding:5px 0}#cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cast div{background:var(--deep);color:#fff;border-radius:14px;padding:12px}#cast b{display:block;font:400 17px Limelight,sans-serif;color:var(--sun)}
 #tiger{width:100%;min-height:158px;background:var(--lava);border-radius:26px;font:400 clamp(44px,13vw,70px)/1 Limelight,sans-serif;padding:16px}
 #tiger span,.duo span{display:block;font:800 18px/1.3 "Nunito Sans",sans-serif;margin-top:10px}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px!important}.duo button{min-height:116px;border-radius:22px;background:var(--deep);color:#fff;font:400 23px/1.12 Limelight,sans-serif;padding:12px 8px}.duo span{color:var(--sun);font-size:16px}
@@ -54,7 +54,7 @@ dialog{border:0;border-radius:26px;width:min(440px,calc(100vw - 32px));text-alig
 <div class="rule"><b>James fällt über den Tiger</b><span>Halbes Glas Sekt</span></div>
 <div class="rule"><b>„Same procedure as every year“</b><span>Ein Schluck Bier</span></div>
 <div class="rule"><b>„Skål!“ Alle rufen mit</b><span>Ein Schluck Bier</span></div>
-<div class="rule"><b>Treppe, jeder der vier Gänge, Blumenvase, Schluss</b><span>Je ein halbvoller Schnaps</span></div>
+<h2 style="margin:26px 0 6px">Siebenmal Schnaps</h2><p>Immer wenn einer dieser Momente kommt, gibt es für alle einen halbvollen Schnaps. Das Handy sagt euch, welchen.</p><ol id="ml"></ol>
 <h2 style="margin:26px 0 6px">Aufstehen!</h2><p style="margin-bottom:12px">Spielt James deinen Gast, stehst du auf und prostest mit. Getrunken wird trotzdem nur gemeinsam.</p><div id="cast"></div>
 <p style="margin:18px 0"><b>Ein Handy reicht.</b> Es liegt auf dem Tisch, einer tippt und es sagt an. Alle anderen können ihres weglegen. Verpasst? Trinkt einfach trotzdem.</p>
 <button class="go full" id="start">Dinner starten</button></div>
@@ -74,7 +74,7 @@ dialog{border:0;border-radius:26px;width:min(440px,calc(100vw - 32px));text-alig
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rnd=a=>a[Math.floor(Math.random()*a.length)];
 const TIER={T:'Sir Toby',V:'von Schneider',P:'Pommeroy',W:'Winterbottom'};
 // Die Schnäpse in der Reihenfolge des Sketches
-const K=[['Miss Sophie kommt die Treppe runter','Miss Sophie ist da!'],['Die Suppe kommt','Die Suppe ist da!'],['Der Fisch kommt','Der Fisch ist da!'],['Das Huhn fliegt','Das Huhn fliegt!'],['Das Obst kommt','Das Obst ist da!'],['James trinkt aus der Blumenvase','Blumenvase!'],['Beide gehen nach oben','Und ab nach oben!']];
+const K=[['Miss Sophie kommt die Treppe runter','Miss Sophie ist da!'],['James bringt die Suppe','Die Suppe ist da!'],['James bringt den Fisch','Der Fisch ist da!'],['James bringt das Huhn, und es fliegt','Das Huhn fliegt!'],['James bringt das Obst','Das Obst ist da!'],['James trinkt aus der Blumenvase','Blumenvase!'],['Schluss: Beide gehen die Treppe hoch','Und ab nach oben!']];
 const JR=['Für Raphi ist das kein Schluck, das ist ein Vollbad.','Raphi trinkt im Stehen. Sieht man nur nicht.','Raphis Glas steht auf dem Tisch. Räuberleiter, bitte.','Fingerhut für alle anderen, Maßkrug für Raphi.','James ist über den Tiger gestolpert. Über Raphi wäre er auch.','Raphi passt unter dem Tigerfell durch. Mit Hut.','Bitte kurz den Kindersitz drehen, Raphi sieht nichts.','Raphi ist nicht klein, er ist nur weiter weg.','Raphi, aufstehen zum Trinken! Ach so, er steht schon.','Miss Sophie hat fünf Stühle. Raphi bekommt den Hocker.'];
 const RAUM=location.hash==='#test'?'dinner-trinkspiel-test':'dinner-trinkspiel-2026';
 // Datenbank der Pegeltour, eigener Bereich rooms/<RAUM>
@@ -166,6 +166,7 @@ async function live(){const V='https://www.gstatic.com/firebasejs/10.12.2/';awai
  db.ref('.info/connected').on('value',x=>{online=!!x.val();if(ready)draw()});
  ref.on('value',x=>take(x.val()),()=>{$('wait').textContent='Das Spiel ließ sich nicht laden. Sag Kai Bescheid.'})}
 for(let i=0;i<14;i++)$('hd').insertAdjacentHTML('beforeend',`<i class="fl" style="left:${i*61%100}%;animation-duration:${7+i%5*2}s;animation-delay:-${i*1.7}s"></i>`);
+$('ml').innerHTML=K.map(k=>`<li>${k[0]}</li>`).join('');
 drawPlayers();draw();
 setTimeout(()=>{if(!ready)$('wait').textContent='Das dauert länger als sonst. Prüf kurz dein Netz, die Seite verbindet sich von selbst.'},10000);
 live().catch(()=>$('wait').textContent='Keine Verbindung. Prüf dein Netz und lade die Seite neu.');
